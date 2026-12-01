@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "app.tournaments.organizer", "sha256_cert_fingerprints": ["67:F5:05:33:E0:7E:E4:3F:32:D6:B2:36:0B:19:23:67:D1:3A:96:FF:15:03:28:75:96:9F:BD:D3:BF:4F:65:21"]}}]
