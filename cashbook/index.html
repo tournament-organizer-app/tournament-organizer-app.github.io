@@ -207,6 +207,11 @@
   .sugg button:last-child{border-bottom:none;}
   .sugg button:active{background:var(--green-soft);}
   .sugg .s-side{font-size:11px;color:var(--muted);font-weight:400;margin-right:6px;}
+
+  /* operation details */
+  .op{cursor:pointer;}
+  .btn.danger{background:var(--red-soft);color:var(--red);box-shadow:none;margin-top:10px;}
+  .btn.danger.armed{background:var(--red);color:#fff;}
 </style>
 </head>
 <body>
@@ -265,9 +270,9 @@ function sideSeed(side){
       {id:'pCash', name:'نقداً', balance:600},
     ],
     ops: [
-      {label:'سوبرماركت', src:'نقداً', amount:-450},
-      {label:'كهرباء', src:'بنك الراتب', amount:-380},
-      {label:'راتب', src:'بنك الراتب', amount:8500},
+      {id:'pop1', label:'سوبرماركت', src:'نقداً', bankId:'pCash', amount:-450, date:'اليوم', note:''},
+      {id:'pop2', label:'كهرباء', src:'بنك الراتب', bankId:'pBankSalary', amount:-380, date:'أمس', note:'فاتورة الشهر'},
+      {id:'pop3', label:'راتب', src:'بنك الراتب', bankId:'pBankSalary', amount:8500, date:'1 ديسمبر', note:''},
     ],
     mostUsed: ['expense','banks','budget'],
     mostUsedAuto: true,
@@ -286,9 +291,9 @@ function sideSeed(side){
       {id:'cash',  name:'نقداً', balance:350},
     ],
     ops: [
-      {label:'بقالة', src:'بنك أ', amount:-320},
-      {label:'مواصلات', src:'نقداً', amount:-45},
-      {label:'راتب', src:'بنك أ', amount:10000},
+      {id:'mop1', label:'بقالة', src:'بنك أ', bankId:'bankA', amount:-320, date:'اليوم', note:'خضار وفاكهة'},
+      {id:'mop2', label:'مواصلات', src:'نقداً', bankId:'cash', amount:-45, date:'أمس', note:''},
+      {id:'mop3', label:'راتب', src:'بنك أ', bankId:'bankA', amount:10000, date:'1 ديسمبر', note:''},
     ],
     mostUsed: ['expense','banks','budget'],
     mostUsedAuto: true,
@@ -308,7 +313,7 @@ function buildDefaultState(){
 }
 const DEFAULT_STATE = buildDefaultState();
 
-const LS_KEY = 'cashbook_state_v2';
+const LS_KEY = 'cashbook_state_v3';
 function loadState(){
   const p = new URLSearchParams(location.search);
   if(p.get('fresh') === '1'){ localStorage.removeItem(LS_KEY); }
@@ -327,6 +332,8 @@ function setSide(s){
   state.side = s;
   draft = null;
   editSel = null;
+  opDraft = null;
+  delArmed = false;
   saveState();
   render();
   toast(SIDES[s].name === 'تاجر' ? 'جانب التاجر' : 'الجانب الشخصي');
@@ -423,7 +430,7 @@ function opHTML(o){
   const out = o.amount < 0;
   const cls = out ? 'neg' : 'pos';
   const amt = out ? fmt(o.amount) : '+' + fmt(o.amount);
-  return `<div class="op">
+  return `<div class="op" role="button" onclick="go('#/op/${o.id}')">
     <div class="op-ico ${out?'out':'in'}">${out ? ICONS.up : ICONS.down}</div>
     <div class="op-mid"><div class="op-label">${esc(o.label)}</div><div class="op-sub">${esc(o.src)}</div></div>
     <div class="op-amt ${cls}">${amt}</div>
@@ -674,7 +681,7 @@ function saveExpense(){
   const b = s.banks.find(x=>x.id===draft.bank);
   if(b){ b.balance -= amt; }
   s.spent += amt;
-  s.ops.unshift({label: draft.cat || 'مصروف', src: b ? b.name : '', amount: -amt});
+  s.ops.unshift({id:'op'+Date.now(), label: draft.cat || 'مصروف', src: b ? b.name : '', bankId: b ? b.id : null, amount: -amt, date:'اليوم', note: draft.note || ''});
   bump('expense');
   draft = null;
   saveState();
@@ -794,6 +801,100 @@ function drawerHTML(){
   `;
 }
 
+/* operation details */
+let opDraft = null;
+let delArmed = false;
+function screenOpDetail(id){
+  const op = S().ops.find(o=>o.id===id);
+  if(!op){
+    return `${header('تفاصيل العملية')}
+    <div class="screen"><div class="card" style="text-align:center;padding:40px 16px;color:var(--muted);font-weight:700;">العملية غير موجودة</div></div>
+    ${bnav('log')}`;
+  }
+  if(!opDraft || opDraft.id !== id){
+    opDraft = {id, amount:String(Math.abs(op.amount)), type: op.amount<0?'out':'in', bank: op.bankId || (S().banks[0] && S().banks[0].id), cat: op.label, date: op.date||'', note: op.note||''};
+    delArmed = false;
+  }
+  const d = opDraft;
+  const typeChips = `<button class="chip ${d.type==='out'?'sel':''}" onclick="opType('out')">مصروف</button><button class="chip ${d.type==='in'?'sel':''}" onclick="opType('in')">دخل</button>`;
+  const banks = S().banks.map(b=>`
+    <button class="paychip ${d.bank===b.id?'sel':''}" onclick="opBank('${b.id}')">
+      <div class="p-name">${esc(b.name)}</div>
+      <div class="p-bal">رصيد ${fmt(b.balance)}</div>
+    </button>`).join('');
+  return `
+    ${header('تفاصيل العملية')}
+    <div class="screen">
+      <div class="field"><label>المبلغ:</label><input id="od-amount" type="number" inputmode="numeric" value="${esc(d.amount)}" oninput="opDraft.amount=this.value"></div>
+      <div class="card">
+        <div class="card-title"><span>النوع</span></div>
+        <div class="chips">${typeChips}</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>الحساب</span></div>
+        <div class="paychips">${banks}</div>
+      </div>
+      <div class="field"><label>الفئة:</label><input id="od-cat" value="${esc(d.cat)}" oninput="opDraft.cat=this.value"></div>
+      <div class="field"><label>التاريخ:</label><input id="od-date" value="${esc(d.date)}" oninput="opDraft.date=this.value"></div>
+      <div class="field"><label>ملاحظة:</label><input id="od-note" value="${esc(d.note)}" oninput="opDraft.note=this.value" placeholder="اختياري"></div>
+      <button class="btn" onclick="saveOp()">حفظ التعديل</button>
+      <button class="btn danger" id="op-del" onclick="deleteOp()">حذف العملية</button>
+    </div>
+    ${bnav('log')}
+  `;
+}
+function opType(t){ opDraft.type = t; render(); }
+function opBank(id){ opDraft.bank = id; render(); }
+function saveOp(){
+  const s = S();
+  const op = s.ops.find(o=>o.id===opDraft.id);
+  if(!op){ go('#/log'); return; }
+  const amt = parseInt(opDraft.amount, 10);
+  if(!amt || amt <= 0){ toast('أدخل مبلغاً صحيحاً'); return; }
+  const newSigned = opDraft.type === 'out' ? -amt : amt;
+  const oldSigned = op.amount;
+  const oldBank = s.banks.find(b=>b.id===op.bankId);
+  if(oldBank) oldBank.balance -= oldSigned;
+  const newBank = s.banks.find(b=>b.id===opDraft.bank);
+  if(newBank) newBank.balance += newSigned;
+  if(oldSigned < 0) s.spent += oldSigned; else s.income -= oldSigned;
+  if(newSigned < 0) s.spent += -newSigned; else s.income += newSigned;
+  op.amount = newSigned;
+  op.bankId = newBank ? newBank.id : null;
+  op.src = newBank ? newBank.name : '';
+  op.label = opDraft.cat.trim() || (newSigned < 0 ? 'مصروف' : 'دخل');
+  op.date = opDraft.date.trim();
+  op.note = opDraft.note.trim();
+  saveState();
+  opDraft = null;
+  delArmed = false;
+  go('#/log');
+  setTimeout(()=>toast('تم حفظ التعديل'), 100);
+}
+function deleteOp(){
+  if(!delArmed){
+    delArmed = true;
+    const b = document.getElementById('op-del');
+    b.textContent = 'اضغط مرة أخرى للتأكيد';
+    b.classList.add('armed');
+    return;
+  }
+  const s = S();
+  const i = s.ops.findIndex(o=>o.id===opDraft.id);
+  if(i >= 0){
+    const op = s.ops[i];
+    const bank = s.banks.find(b=>b.id===op.bankId);
+    if(bank) bank.balance -= op.amount;
+    if(op.amount < 0) s.spent += op.amount; else s.income -= op.amount;
+    s.ops.splice(i,1);
+    saveState();
+  }
+  opDraft = null;
+  delArmed = false;
+  go('#/log');
+  setTimeout(()=>toast('تم حذف العملية'), 100);
+}
+
 /* ---------- router ---------- */
 function render(drawerOpen){
   const p = new URLSearchParams(location.search);
@@ -807,6 +908,7 @@ function render(drawerOpen){
   else if(hash === '#/others') html = screenOthers();
   else if(hash === '#/add') html = screenAdd();
   else if(hash === '#/banks') html = screenBanks();
+  else if(hash.startsWith('#/op/')) html = screenOpDetail(hash.slice(5));
   else html = screenHome();
   document.getElementById('app').innerHTML = html;
   const wantDrawer = drawerOpen || p.get('menu') === '1';
@@ -818,7 +920,7 @@ function render(drawerOpen){
   window.scrollTo(0,0);
 }
 
-window.addEventListener('hashchange', ()=>{ editSel = null; render(false); });
+window.addEventListener('hashchange', ()=>{ editSel = null; opDraft = null; delArmed = false; render(false); });
 render();
 </script>
 </body>
