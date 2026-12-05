@@ -51,22 +51,26 @@
   #app{max-width:480px;margin:0 auto;min-height:100%;position:relative;background:var(--bg);padding-bottom:122px;transition:background .25s;}
 
   /* header */
-  .header{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;display:flex;align-items:center;padding:14px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(13,106,75,.25);}
+  .header{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(13,106,75,.25);}
   html[data-theme="dark"] .header{background:linear-gradient(160deg,#0F5C43,#0A4534);box-shadow:0 2px 12px rgba(0,0,0,.4);}
+  .h-line{display:flex;align-items:center;}
+  .side-row{display:flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px;gap:3px;margin-top:10px;}
+  .side-pill{flex:1;border:none;border-radius:9px;padding:6px;font-size:13.5px;font-weight:800;color:rgba(255,255,255,.78);background:transparent;cursor:pointer;font-family:inherit;transition:background .15s,color .15s;}
+  .side-pill.on{background:#fff;color:#0D6A4B;box-shadow:0 1px 4px rgba(0,0,0,.18);}
   .h-btn{width:38px;height:38px;border-radius:12px;border:none;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
   .h-btn:active{background:rgba(255,255,255,.25);}
   .h-btn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .h-title{flex:1;text-align:center;font-size:19px;font-weight:700;}
 
-  .screen{padding:14px 14px 0;}
+  .screen{padding:12px 14px 0;}
 
   /* cards */
-  .card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);transition:background .25s;}
+  .card{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);transition:background .25s;}
   .card-title{font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:space-between;}
   .card-sub{font-size:12px;color:var(--muted);margin-top:2px;}
 
   /* note strip */
-  .note{background:var(--beige);color:var(--beige-text);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.7;margin-bottom:14px;}
+  .note{background:var(--beige);color:var(--beige-text);border-radius:14px;padding:8px 13px;font-size:12.5px;line-height:1.65;margin-bottom:12px;}
 
   /* buttons */
   .btn{display:block;width:100%;background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(13,106,75,.28);}
@@ -74,30 +78,30 @@
   .pill{background:var(--green);color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
 
   /* hero balance */
-  .hero{background:linear-gradient(150deg,#17A274,#0C5C43);border-radius:22px;padding:16px 18px;margin-bottom:12px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(13,106,75,.32);}
+  .hero{background:linear-gradient(150deg,#17A274,#0C5C43);border-radius:22px;padding:13px 16px;margin-bottom:10px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(13,106,75,.32);}
   .hero::before{content:'';position:absolute;top:-50px;left:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07);}
   .hero::after{content:'';position:absolute;bottom:-70px;right:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.05);}
   .balance-label{font-size:13px;color:rgba(255,255,255,.8);font-weight:600;position:relative;}
-  .balance-num{font-size:33px;font-weight:900;margin:2px 0 10px;position:relative;letter-spacing:.5px;}
+  .balance-num{font-size:30px;font-weight:900;margin:1px 0 8px;position:relative;letter-spacing:.5px;}
   .balance-split{display:flex;gap:10px;position:relative;}
   .hs{flex:1;background:rgba(255,255,255,.13);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;}
   .hs svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
 
   /* section head */
-  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px;}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;}
   .sec-head .t{font-size:15.5px;font-weight:800;}
 
   /* tiles */
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-  .tile{background:var(--card);border:none;border-radius:16px;padding:16px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:background .25s;}
+  .tile{background:var(--card);border:none;border-radius:16px;padding:12px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:background .25s;}
   .tile:active{transform:scale(.97);}
-  .tile .t-ico{width:46px;height:46px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;transition:background .25s;}
+  .tile .t-ico{width:42px;height:42px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;transition:background .25s;}
   .tile svg{width:23px;height:23px;stroke:var(--green);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .tile .t-label{font-size:12.5px;font-weight:700;color:var(--text);}
   .tile .t-count{font-size:11px;color:var(--muted);margin-top:-6px;}
 
   /* ops list */
-  .op{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .op{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
   .op:last-child{border-bottom:none;padding-bottom:2px;}
   .op-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .op-ico.out{background:var(--red-soft);}
@@ -196,6 +200,14 @@
   .inline-form .row{display:flex;gap:8px;}
   .inline-form .mini{flex:1;background:var(--green);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
   .inline-form .mini.ghost{background:var(--green-soft);color:var(--text);}
+
+  /* bank name suggestions */
+  .sugg-wrap{position:relative;}
+  .sugg{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1.5px solid var(--border);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.14);z-index:15;overflow:hidden;margin-top:2px;}
+  .sugg button{display:block;width:100%;text-align:right;background:none;border:none;border-bottom:1px solid var(--border);padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;}
+  .sugg button:last-child{border-bottom:none;}
+  .sugg button:active{background:var(--green-soft);}
+  .sugg .s-side{font-size:11px;color:var(--muted);font-weight:400;margin-right:6px;}
 </style>
 </head>
 <body>
@@ -241,31 +253,63 @@ const FEATURES = {
 };
 const FEATURE_ORDER = ['expense','banks','budget','others','salary','recurring','profit','statement','stagnant'];
 
-const DEFAULT_STATE = {
-  income: 10000,
-  spent: 5750,
-  banks: [
-    {id:'bankA', name:'بنك أ', balance:6400},
-    {id:'bankB', name:'بنك ب', balance:2100},
-    {id:'bankC', name:'بنك ج', balance:900},
-    {id:'cash',  name:'نقداً', balance:350},
-  ],
-  ops: [
-    {label:'بقالة', src:'بنك أ', amount:-320},
-    {label:'مواصلات', src:'نقداً', amount:-45},
-    {label:'راتب', src:'بنك أ', amount:10000},
-  ],
-  mostUsed: ['expense','banks','budget'],
-  mostUsedAuto: true,
-  usage: {expense:42, banks:30, budget:18},
-  amanat: [
-    {name:'أحمد', purpose:'لتحويله إلى سالم', amount:2000, status:'pending', date:'وصل 2 ديسمبر'},
-    {name:'منى', purpose:'لتحويله إلى أخيها', amount:1800, status:'pending', date:'وصل 3 ديسمبر'},
-    {name:'خالد', purpose:'لتسديد فاتورة', amount:600, status:'done', date:'سلّم 1 ديسمبر'},
-  ],
+const SIDES = {
+  merchant: {name:'تاجر', label:'رصيد التاجر المتاح هذا الشهر'},
+  personal: {name:'شخصي', label:'رصيدك الشخصي المتاح هذا الشهر'},
 };
+function sideSeed(side){
+  if(side === 'personal') return {
+    income: 8500,
+    spent: 2300,
+    banks: [
+      {id:'pBankSalary', name:'بنك الراتب', balance:5200},
+      {id:'pCash', name:'نقداً', balance:600},
+    ],
+    ops: [
+      {label:'سوبرماركت', src:'نقداً', amount:-450},
+      {label:'كهرباء', src:'بنك الراتب', amount:-380},
+      {label:'راتب', src:'بنك الراتب', amount:8500},
+    ],
+    mostUsed: ['expense','banks','budget'],
+    mostUsedAuto: true,
+    usage: {expense:25, banks:12, others:9},
+    amanat: [
+      {name:'سامي', purpose:'لتحويله إلى والدته', amount:500, status:'pending', date:'وصل 4 ديسمبر'},
+    ],
+  };
+  return {
+    income: 10000,
+    spent: 5750,
+    banks: [
+      {id:'bankA', name:'بنك أ', balance:6400},
+      {id:'bankB', name:'بنك ب', balance:2100},
+      {id:'bankC', name:'بنك ج', balance:900},
+      {id:'cash',  name:'نقداً', balance:350},
+    ],
+    ops: [
+      {label:'بقالة', src:'بنك أ', amount:-320},
+      {label:'مواصلات', src:'نقداً', amount:-45},
+      {label:'راتب', src:'بنك أ', amount:10000},
+    ],
+    mostUsed: ['expense','banks','budget'],
+    mostUsedAuto: true,
+    usage: {expense:42, banks:30, budget:18},
+    amanat: [
+      {name:'أحمد', purpose:'لتحويله إلى سالم', amount:2000, status:'pending', date:'وصل 2 ديسمبر'},
+      {name:'منى', purpose:'لتحويله إلى أخيها', amount:1800, status:'pending', date:'وصل 3 ديسمبر'},
+      {name:'خالد', purpose:'لتسديد فاتورة', amount:600, status:'done', date:'سلّم 1 ديسمبر'},
+    ],
+  };
+}
+function buildDefaultState(){
+  const sides = {merchant: sideSeed('merchant'), personal: sideSeed('personal')};
+  const names = [];
+  Object.values(sides).forEach(s => s.banks.forEach(b => { if(!names.includes(b.name)) names.push(b.name); }));
+  return {side:'merchant', bankNames: names, sides};
+}
+const DEFAULT_STATE = buildDefaultState();
 
-const LS_KEY = 'cashbook_state_v1';
+const LS_KEY = 'cashbook_state_v2';
 function loadState(){
   const p = new URLSearchParams(location.search);
   if(p.get('fresh') === '1'){ localStorage.removeItem(LS_KEY); }
@@ -277,6 +321,17 @@ function loadState(){
 }
 function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 let state = loadState();
+function S(){ return state.sides[state.side]; }
+function otherSide(){ return state.side === 'merchant' ? 'personal' : 'merchant'; }
+function setSide(s){
+  if(state.side === s) return;
+  state.side = s;
+  draft = null;
+  editSel = null;
+  saveState();
+  render();
+  toast(SIDES[s].name === 'تاجر' ? 'جانب التاجر' : 'الجانب الشخصي');
+}
 
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -296,14 +351,20 @@ function toggleTheme(){
   if(dark) document.documentElement.setAttribute('data-theme','dark');
   else document.documentElement.removeAttribute('data-theme');
   try{ localStorage.setItem('cashbook_theme', dark ? 'dark' : 'light'); }catch(e){}
-  render(true);
+  render(false);
 }
 
 function header(title){
   return `<div class="header">
-    <button class="h-btn menu-btn" onclick="openDrawer()" aria-label="القائمة">${ICONS.menu}</button>
-    <div class="h-title">${esc(title)}</div>
-    <button class="h-btn theme-btn" onclick="toggleTheme()" aria-label="الوضع الليلي">${isDark() ? ICONS.sun : ICONS.moon}</button>
+    <div class="h-line">
+      <button class="h-btn menu-btn" onclick="openDrawer()" aria-label="القائمة">${ICONS.menu}</button>
+      <div class="h-title">${esc(title)}</div>
+      <button class="h-btn theme-btn" onclick="toggleTheme()" aria-label="الوضع الليلي">${isDark() ? ICONS.sun : ICONS.moon}</button>
+    </div>
+    <div class="side-row" role="tablist">
+      <button class="side-pill ${state.side==='merchant'?'on':''}" onclick="setSide('merchant')">تاجر</button>
+      <button class="side-pill ${state.side==='personal'?'on':''}" onclick="setSide('personal')">شخصي</button>
+    </div>
   </div>`;
 }
 
@@ -326,21 +387,22 @@ function closeDrawer(){ render(false); }
 /* ---------- screens ---------- */
 
 function screenHome(){
-  const balance = state.income - state.spent;
-  const tiles = state.mostUsed.map(id=>{
+  const s = S();
+  const balance = s.income - s.spent;
+  const tiles = s.mostUsed.map(id=>{
     const f = FEATURES[id];
     return `<button class="tile" onclick="tileGo('${id}')"><span class="t-ico">${ICONS[id]}</span><span class="t-label">${f.name}</span></button>`;
   }).join('');
-  const ops = state.ops.slice(0,3).map(opHTML).join('');
+  const ops = s.ops.slice(0,3).map(opHTML).join('');
   return `
     ${header("كاش بوك")}
     <div class="screen">
       <div class="hero">
-        <div class="balance-label">الرصيد المتاح هذا الشهر</div>
+        <div class="balance-label">${SIDES[state.side].label}</div>
         <div class="balance-num">${fmt(balance)}</div>
         <div class="balance-split">
-          <div class="hs">${ICONS.down}<span>دخل ${fmt(state.income)}</span></div>
-          <div class="hs">${ICONS.up}<span>مصروف ${fmt(state.spent)}</span></div>
+          <div class="hs">${ICONS.down}<span>دخل ${fmt(s.income)}</span></div>
+          <div class="hs">${ICONS.up}<span>مصروف ${fmt(s.spent)}</span></div>
         </div>
       </div>
       <div class="sec-head">
@@ -370,10 +432,11 @@ function opHTML(o){
 }
 
 function bump(id){
-  state.usage[id] = (state.usage[id]||0) + 1;
-  if(state.mostUsedAuto){
-    const top = Object.keys(state.usage).sort((a,b)=>(state.usage[b]||0)-(state.usage[a]||0));
-    state.mostUsed = top.slice(0,3);
+  const s = S();
+  s.usage[id] = (s.usage[id]||0) + 1;
+  if(s.mostUsedAuto){
+    const top = Object.keys(s.usage).sort((a,b)=>(s.usage[b]||0)-(s.usage[a]||0));
+    s.mostUsed = top.slice(0,3);
   }
   saveState();
 }
@@ -386,7 +449,7 @@ function tileGo(id){
 }
 
 function screenLog(){
-  const ops = state.ops.map(opHTML).join('');
+  const ops = S().ops.map(opHTML).join('');
   return `
     ${header('سجل العمليات')}
     <div class="screen">
@@ -407,15 +470,16 @@ function screenReports(){
 }
 
 function screenMostUsed(){
-  const tiles = state.mostUsed.map(id=>{
+  const s = S();
+  const tiles = s.mostUsed.map(id=>{
     const f = FEATURES[id];
-    const c = state.usage[id] || 0;
+    const c = s.usage[id] || 0;
     return `<button class="tile" onclick="tileGo('${id}')"><span class="t-ico">${ICONS[id]}</span><span class="t-label">${f.name}</span><span class="t-count">${c} مرة</span></button>`;
   }).join('');
-  const max = Math.max(...state.mostUsed.map(id=>state.usage[id]||0), 1);
-  const bars = state.mostUsed.map(id=>{
+  const max = Math.max(...s.mostUsed.map(id=>s.usage[id]||0), 1);
+  const bars = s.mostUsed.map(id=>{
     const f = FEATURES[id];
-    const c = state.usage[id] || 0;
+    const c = s.usage[id] || 0;
     const pct = Math.round(c/max*100);
     return `<div class="bar-row"><div class="bar-label">${f.name}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
   }).join('');
@@ -442,19 +506,19 @@ function screenMostUsed(){
 }
 
 function autoOff(){
-  state.mostUsedAuto = false;
+  S().mostUsedAuto = false;
   saveState();
   go('#/most-used/edit');
 }
 function autoOn(){
-  state.mostUsedAuto = true;
+  S().mostUsedAuto = true;
   saveState();
   go('#/most-used');
 }
 
 let editSel = null;
 function screenMostUsedEdit(){
-  if(!editSel) editSel = state.mostUsed.slice(0,2);
+  if(!editSel) editSel = S().mostUsed.slice(0,2);
   const chips = FEATURE_ORDER.map(id=>{
     const sel = editSel.includes(id) ? 'sel' : '';
     return `<button class="chip ${sel}" onclick="toggleChip('${id}')">${FEATURES[id].name}</button>`;
@@ -492,8 +556,8 @@ function toggleChip(id){
 }
 function saveMostUsed(){
   if(editSel.length !== 3){ toast('اختر 3 ميزات'); return; }
-  state.mostUsed = editSel.slice();
-  state.mostUsedAuto = false;
+  S().mostUsed = editSel.slice();
+  S().mostUsedAuto = false;
   saveState();
   editSel = null;
   go('#/home');
@@ -501,8 +565,8 @@ function saveMostUsed(){
 }
 
 function screenOthers(){
-  const total = state.amanat.filter(a=>a.status==='pending').reduce((s,a)=>s+a.amount,0);
-  const rows = state.amanat.map(a=>`
+  const total = S().amanat.filter(a=>a.status==='pending').reduce((s,a)=>s+a.amount,0);
+  const rows = S().amanat.map(a=>`
     <div class="amana">
       <div>
         <div class="a-name">${esc(a.name)} · ${esc(a.purpose)}</div>
@@ -550,13 +614,13 @@ function saveAmana(){
   const purpose = document.getElementById('af-purpose').value.trim();
   const amount = parseInt(document.getElementById('af-amount').value, 10);
   if(!name || !amount || amount <= 0){ toast('أدخل الاسم والمبلغ'); return; }
-  state.amanat.unshift({name, purpose: purpose || 'أمانة', amount, status:'pending', date:'وصل اليوم'});
+  S().amanat.unshift({name, purpose: purpose || 'أمانة', amount, status:'pending', date:'وصل اليوم'});
   saveState();
   render();
   toast('تمت إضافة الأمانة');
 }
 function deliverAmana(){
-  const a = state.amanat.find(x=>x.status==='pending');
+  const a = S().amanat.find(x=>x.status==='pending');
   if(!a){ toast('لا توجد أمانة بانتظار التحويل'); return; }
   a.status = 'done';
   a.date = 'سلّم اليوم';
@@ -568,13 +632,13 @@ function deliverAmana(){
 /* add expense */
 let draft = null;
 function screenAdd(){
-  if(!draft) draft = {amount:'320', cat:'بقالة', note:'خضار وفاكهة', bank:'bankA'};
-  const chips = state.banks.map(b=>`
+  if(!draft || !S().banks.some(b=>b.id===draft.bank)) draft = {amount:'320', cat:'بقالة', note:'خضار وفاكهة', bank:S().banks[0].id};
+  const chips = S().banks.map(b=>`
     <button class="paychip ${draft.bank===b.id?'sel':''}" onclick="pickBank('${b.id}')">
       <div class="p-name">${esc(b.name)}</div>
       <div class="p-bal">رصيد ${fmt(b.balance)}</div>
     </button>`).join('');
-  const b = state.banks.find(x=>x.id===draft.bank);
+  const b = S().banks.find(x=>x.id===draft.bank);
   const amt = parseInt(draft.amount, 10) || 0;
   const hint = b && amt > 0
     ? `بعد الحفظ يُخصم ${fmt(amt)} من ${esc(b.name)} تلقائياً: الرصيد الجديد ${fmt(b.balance - amt)}`
@@ -597,7 +661,7 @@ function screenAdd(){
 }
 function pickBank(id){ draft.bank = id; render(); }
 function refreshHint(){
-  const b = state.banks.find(x=>x.id===draft.bank);
+  const b = S().banks.find(x=>x.id===draft.bank);
   const amt = parseInt(draft.amount, 10) || 0;
   const el = document.getElementById('hint');
   if(el && b) el.textContent = amt > 0
@@ -607,10 +671,11 @@ function refreshHint(){
 function saveExpense(){
   const amt = parseInt(draft.amount, 10);
   if(!amt || amt <= 0){ toast('أدخل مبلغاً صحيحاً'); return; }
-  const b = state.banks.find(x=>x.id===draft.bank);
+  const s = S();
+  const b = s.banks.find(x=>x.id===draft.bank);
   if(b){ b.balance -= amt; }
-  state.spent += amt;
-  state.ops.unshift({label: draft.cat || 'مصروف', src: b ? b.name : '', amount: -amt});
+  s.spent += amt;
+  s.ops.unshift({label: draft.cat || 'مصروف', src: b ? b.name : '', amount: -amt});
   bump('expense');
   draft = null;
   saveState();
@@ -619,10 +684,11 @@ function saveExpense(){
 }
 
 function screenBanks(){
-  const total = state.banks.reduce((s,b)=>s+b.balance,0);
-  const rows = state.banks.map(b=>`
+  const s = S();
+  const total = s.banks.reduce((x,b)=>x+b.balance,0);
+  const rows = s.banks.map(b=>`
     <div class="bank-row"><span class="b-name">${esc(b.name)}</span><span class="b-bal">${fmt(b.balance)}</span></div>`).join('');
-  const lastDeductions = state.ops.filter(o=>o.amount<0).slice(0,2).map(o=>`
+  const lastDeductions = s.ops.filter(o=>o.amount<0).slice(0,2).map(o=>`
     <div class="op">
       <div class="op-ico out">${ICONS.up}</div>
       <div class="op-mid"><div class="op-label">${esc(o.label)}</div></div>
@@ -636,7 +702,8 @@ function screenBanks(){
         ${rows}
         <div class="bank-total"><span class="t1">الإجمالي</span><span class="t2">${fmt(total)}</span></div>
       </div>
-      <button class="btn" onclick="toast('في الجزء القادم')">+ إضافة بنك</button>
+      <button class="btn" onclick="showBankForm()">+ إضافة بنك</button>
+      <div id="bank-form"></div>
       <div class="card" style="margin-top:10px;">
         <div class="card-title">آخر خصم تلقائي</div>
         <div style="margin-top:8px;">${lastDeductions}</div>
@@ -644,6 +711,59 @@ function screenBanks(){
     </div>
     ${bnav('home')}
   `;
+}
+
+let bankSuggList = [];
+function showBankForm(){
+  document.getElementById('bank-form').innerHTML = `
+    <div class="inline-form" style="margin-bottom:12px;">
+      <div class="sugg-wrap">
+        <input id="bf-name" placeholder="اسم البنك أو الحساب" autocomplete="off" oninput="bankSuggInput()">
+        <div id="bf-sugg"></div>
+      </div>
+      <input id="bf-balance" type="number" inputmode="numeric" placeholder="الرصيد الحالي">
+      <div class="row">
+        <button class="mini" onclick="saveBank()">حفظ</button>
+        <button class="mini ghost" onclick="render()">إلغاء</button>
+      </div>
+    </div>`;
+  document.getElementById('bf-name').focus();
+}
+function knownBankNames(){
+  const map = {};
+  (state.bankNames||[]).forEach(n=>{ map[n] = map[n] || {}; });
+  Object.keys(state.sides).forEach(sk=>{
+    state.sides[sk].banks.forEach(b=>{ map[b.name] = map[b.name] || {}; map[b.name][sk] = 1; });
+  });
+  return map;
+}
+function bankSuggInput(){
+  const q = document.getElementById('bf-name').value.trim();
+  const box = document.getElementById('bf-sugg');
+  if(!q){ box.innerHTML = ''; bankSuggList = []; return; }
+  const map = knownBankNames();
+  bankSuggList = Object.keys(map).filter(n => n !== q && n.includes(q)).slice(0,5);
+  box.innerHTML = bankSuggList.length ? `<div class="sugg">` + bankSuggList.map((n,i)=>{
+    const sides = Object.keys(map[n]).map(sk=>SIDES[sk].name).join(' و');
+    const tag = sides ? `<span class="s-side">(${sides})</span>` : '';
+    return `<button type="button" onclick="pickBankSugg(${i})">${esc(n)}${tag}</button>`;
+  }).join('') + `</div>` : '';
+}
+function pickBankSugg(i){
+  document.getElementById('bf-name').value = bankSuggList[i];
+  document.getElementById('bf-sugg').innerHTML = '';
+}
+function saveBank(){
+  const name = document.getElementById('bf-name').value.trim();
+  const bal = parseInt(document.getElementById('bf-balance').value, 10) || 0;
+  if(!name){ toast('أدخل اسم البنك'); return; }
+  const s = S();
+  if(s.banks.some(b=>b.name===name)){ toast('هذا البنك موجود في هذا الجانب'); return; }
+  s.banks.push({id:'b'+Date.now(), name, balance: bal});
+  if(!state.bankNames.includes(name)) state.bankNames.push(name);
+  saveState();
+  render();
+  toast('تمت إضافة ' + name);
 }
 
 function drawerHTML(){
