@@ -212,6 +212,8 @@
   .op{cursor:pointer;}
   .btn.danger{background:var(--red-soft);color:var(--red);box-shadow:none;margin-top:10px;}
   .btn.danger.armed{background:var(--red);color:#fff;}
+  .pos{color:var(--green);}
+  .neg{color:var(--red);}
 </style>
 </head>
 <body>
@@ -466,10 +468,45 @@ function screenLog(){
 }
 
 function screenReports(){
+  const s = S();
+  const balance = s.income - s.spent;
+  const cats = {};
+  s.ops.filter(o=>o.amount<0).forEach(o=>{ cats[o.label] = (cats[o.label]||0) + (-o.amount); });
+  const catRows = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const catSum = catRows.reduce((x,c)=>x+c[1],0);
+  const uncat = Math.max(s.spent - catSum, 0);
+  if(uncat > 0) catRows.push(['غير مصنف', uncat]);
+  const maxCat = Math.max(...catRows.map(c=>c[1]), 1);
+  const catBars = catRows.length ? catRows.map(([n,v])=>{
+    const pct = Math.max(Math.round(v/maxCat*100), 3);
+    return `<div class="bar-row"><div class="bar-label" style="display:flex;justify-content:space-between;"><span>${esc(n)}</span><span>${fmt(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('') : '<div class="card-sub">لا توجد مصروفات بعد</div>';
+  const top = s.ops.slice().sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)).slice(0,3).map(opHTML).join('');
+  const bankRows = s.banks.map(b=>`<div class="bank-row"><span class="b-name">${esc(b.name)}</span><span class="b-bal">${fmt(b.balance)}</span></div>`).join('');
+  const banksTotal = s.banks.reduce((x,b)=>x+b.balance,0);
   return `
     ${header('التقارير')}
     <div class="screen">
-      <div class="card" style="text-align:center;padding:40px 16px;color:var(--muted);font-weight:700;">في الجزء القادم</div>
+      <div class="note">ملخص هذا الشهر. اضغط أي عملية لتفتح تفاصيلها وتعدّلها.</div>
+      <div class="card">
+        <div class="card-title"><span>ملخص الشهر</span></div>
+        <div class="bank-row" style="margin-top:8px;"><span class="b-name">إجمالي الدخل</span><span class="b-bal pos">+${fmt(s.income)}</span></div>
+        <div class="bank-row"><span class="b-name">إجمالي المصروفات</span><span class="b-bal neg">-${fmt(s.spent)}</span></div>
+        <div class="bank-total"><span class="t1">المتبقي</span><span class="t2">${fmt(balance)}</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>المصروفات حسب الفئة</span></div>
+        <div style="margin-top:6px;">${catBars}</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>أكبر العمليات</span></div>
+        <div style="margin-top:8px;">${top}</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>الحسابات</span></div>
+        <div style="margin-top:8px;">${bankRows}
+        <div class="bank-total"><span class="t1">الإجمالي</span><span class="t2">${fmt(banksTotal)}</span></div></div>
+      </div>
     </div>
     ${bnav('reports')}
   `;
