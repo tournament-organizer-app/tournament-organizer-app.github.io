@@ -36,30 +36,19 @@ small{display:block;color:var(--mut);text-align:center;margin-top:18px;line-heig
  <div class="app">
   <div class="ic t1">&#127942;</div>
   <div class="in"><b>منظم البطولات</b><span>نظّم دوريك وبطولتك وتابع النتائج والترتيب</span></div>
-  <a class="btn g" data-dl="tournaments" href="https://tournament-organizer-app.github.io/tournaments/download/">تحميل</a>
+  <a class="btn g" href="https://tournament-organizer-app.github.io/tournaments/download/">تحميل</a>
  </div>
  <div class="app">
   <div class="ic t2"><img src="safegate/icon.png" alt=""></div>
   <div class="in"><b>Safe Gate</b><span>شحن الألعاب والتطبيقات والاشتراكات</span></div>
-  <a class="btn b" data-dl="safegate" href="safegate/">تحميل</a>
+  <a class="btn b" href="safegate/">تحميل</a>
  </div>
  <div class="app">
   <div class="ic"><img src="cashbook/icon-192.png" alt=""></div>
   <div class="in"><b>كاش بوك / Cash Book</b><span>نظّم أموالك الشخصية والتجارية بسهولة</span></div>
-  <a class="btn g" data-dl="cashbook" href="cashbook/cashbook-1.0.54.apk">تحميل</a>
+  <a class="btn g" href="https://github.com/tournament-organizer-app/tournament-organizer-app.github.io/releases/download/v1.0.56/cashbook-1.0.56.apk">تحميل</a>
  </div>
  <small>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك.</small>
 </div>
-<script>
-(function(){
-var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
-var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
-document.addEventListener('click',function(e){
- var a=e.target&&e.target.closest?e.target.closest('a[data-dl]'):null; if(!a)return;
- var app=a.getAttribute('data-dl');
- try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
-},true);
-})();
-</script>
 </body>
 </html>
