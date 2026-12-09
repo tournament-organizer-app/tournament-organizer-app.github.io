@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safe Gate - تحميل التطبيق</title>
+<meta name="description" content="Safe Gate: اشحن ألعابك وتطبيقاتك واشتراكاتك بسهولة، واطلب عبر واتساب.">
+<meta property="og:title" content="Safe Gate">
+<meta property="og:description" content="شحن الألعاب والتطبيقات والاشتراكات بسهولة.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0f1b2d;--card:#16263d;--br:#3b82f6;--tx:#f2f6fb;--mut:#9fb2c8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0f1b2d,#0a1422);color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.w{max-width:440px;width:100%;text-align:center}
+.logo{width:92px;height:92px;margin:0 auto 18px;border-radius:24px;display:block;box-shadow:0 10px 30px rgba(59,130,246,.3);background:#fff}
+h1{margin:0 0 8px;font-size:28px}
+p.s{margin:0 0 22px;color:var(--mut);line-height:1.8;font-size:16px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+a.btn{display:block;text-decoration:none;font-weight:700;font-size:18px;padding:15px;border-radius:14px;margin:8px 0}
+a.p{background:var(--br);color:#fff}
+a.g{background:transparent;color:var(--tx);border:1.5px solid #3a506c}
+ul{list-style:none;margin:0;padding:0;text-align:right;color:var(--mut);line-height:2;font-size:15px}
+ul li:before{content:"\2713 ";color:var(--br);font-weight:700}
+.warn{background:#3a2a0e;border:1.5px solid #b7791f;color:#ffd88a;border-radius:12px;padding:11px 13px;font-size:14.5px;line-height:1.7;font-weight:700;margin:0 0 12px}
+small{display:block;color:var(--mut);margin-top:10px;line-height:1.7;font-size:13px}
+</style>
+</head>
+<body>
+<div class="w">
+ <img class="logo" src="icon.png" alt="Safe Gate">
+ <h1>Safe Gate</h1>
+ <p class="s">شحن الألعاب والتطبيقات والاشتراكات. اختر المنتج والباقة، ثم أرسل طلبك على واتساب.</p>
+ <div class="card">
+  <a class="btn p" data-dl="safegate" href="SafeGate.apk">تحميل للأندرويد (APK)</a>
+  <small>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك. قد يظهر تنبيه أمان من النظام، وهذا طبيعي للتطبيقات خارج المتجر.</small>
+ </div>
+ <div class="card">
+  <ul>
+   <li>ألعاب وتطبيقات واشتراكات وبرامج الكمبيوتر</li>
+   <li>الدفع بالجنيه السوداني أو المصري أو بالدولار</li>
+   <li>تتبّع حالة الطلب داخل التطبيق</li>
+  </ul>
+ </div>
+ <a class="btn g" href="../">كل التطبيقات</a>
+</div>
+<script>
+(function(){
+var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
+var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[data-dl]'):null; if(!a)return;
+ var app=a.getAttribute('data-dl');
+ try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
+},true);
+})();
+</script>
+</body>
+</html>
