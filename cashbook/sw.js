@@ -1,4 +1,4 @@
-const CACHE = 'cashbook-v10';
+const CACHE = 'cashbook-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
