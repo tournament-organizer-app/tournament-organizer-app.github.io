@@ -50,5 +50,24 @@ small{display:block;color:var(--mut);text-align:center;margin-top:18px;line-heig
  </div>
  <small>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك.</small>
 </div>
+<script>
+(function(){
+var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
+var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
+function appFor(a){
+ var d=a.getAttribute('data-dl'); if(d) return d;
+ var h=a.getAttribute('href')||'';
+ if(/tournaments\/download/.test(h)||/tournaments[^\/]*\.apk/i.test(h)) return 'tournaments';
+ if(/safegate/i.test(h)) return 'safegate';
+ if(/cashbook/i.test(h)) return 'cashbook';
+ return null;
+}
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(!a) return;
+ var app=appFor(a); if(!app) return;
+ try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
+},true);
+})();
+</script>
 </body>
 </html>
