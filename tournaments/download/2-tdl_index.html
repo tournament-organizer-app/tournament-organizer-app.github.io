@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منظم البطولات - تحميل التطبيق</title>
+<meta name="description" content="نظّم بطولاتك وتابع النتائج والترتيب: دوري، كأس، مجموعات، دوري أبطال، نظام سويسري ودرجات.">
+<meta property="og:title" content="منظم البطولات">
+<meta property="og:description" content="نظّم بطولاتك وتابع النتائج والترتيب من جوالك.">
+<style>
+:root{--bg:#0f1b2d;--card:#16263d;--br:#2ecc71;--tx:#f2f6fb;--mut:#9fb2c8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0f1b2d,#0a1422);color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.w{max-width:440px;width:100%;text-align:center}
+.logo{width:92px;height:92px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(135deg,#2ecc71,#1e8f4e);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 10px 30px rgba(46,204,113,.3)}
+h1{margin:0 0 8px;font-size:28px}
+p.s{margin:0 0 22px;color:var(--mut);line-height:1.8;font-size:16px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+a.btn{display:block;text-decoration:none;font-weight:700;font-size:18px;padding:15px;border-radius:14px;margin:8px 0}
+a.p{background:var(--br);color:#07220f}
+a.g{background:transparent;color:var(--tx);border:1.5px solid #3a506c}
+ul{list-style:none;margin:0;padding:0;text-align:right;color:var(--mut);line-height:2;font-size:15px}
+ul li:before{content:"\2713 ";color:var(--br);font-weight:700}
+small{display:block;color:var(--mut);margin-top:10px;line-height:1.7;font-size:13px}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="logo">&#127942;</div>
+ <h1>منظم البطولات</h1>
+ <p class="s">نظّم بطولتك وشارك الرابط مع أصحابك ليتابعوا النتائج والترتيب والأخبار أولا بأول.</p>
+ <div class="card">
+  <a class="btn p" id="open" href="#" style="display:none">فتح في التطبيق</a>
+  <a class="btn p" id="dl" data-dl="tournaments" href="https://ihcdldqboucpfrqxhzfd.supabase.co/storage/v1/object/public/app/1-2-2-tournaments-0.5.4.apk">تحميل للأندرويد (APK)</a>
+  <a class="btn g" id="web" href="../">فتح النسخة على المتصفح</a>
+  <small>الإصدار 0.5.4. بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك.</small>
+ </div>
+ <div class="card">
+  <ul>
+   <li>دوري، كأس، مجموعات، دوري أبطال، نظام سويسري</li>
+   <li>جريدة بعد كل جولة بأخبار وتصريحات</li>
+   <li>رابط متابعة يفتح عند أي شخص</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),code=(q.get('join')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
+var android=/Android/i.test(navigator.userAgent),noapp=q.get('noapp')==='1';
+var base='https://tournament-organizer-app.github.io/tournaments/';
+var web=document.getElementById('web');if(code)web.href=base+'?join='+code;
+var note=document.createElement('p');note.className='s';note.id='st';
+var h1=document.querySelector('h1');h1.parentNode.insertBefore(note,h1.nextSibling.nextSibling);
+if(!code){return;}
+var dl=document.getElementById('dl');
+var cn=document.createElement('p');cn.className='s';cn.style.direction='rtl';cn.innerHTML='رمز الدوري: <b dir="ltr" style="user-select:all">'+code+'</b><br>بعد تثبيت التطبيق ارجع واضغط على رابط الدعوة مرة ثانية ليفتح الدوري. أو افتح التطبيق، سجّل حساباً، ثم اضغط «تابع بطولة برمز» واكتب الرمز أعلاه.';
+note.parentNode.insertBefore(cn,note.nextSibling);
+if(android){
+ var back=base+'download/?join='+code+'&noapp=1';
+ var intent='intent://tournament-organizer-app.github.io/tournaments/download/?join='+code+'#Intent;scheme=https;package=app.tournaments.organizer;S.browser_fallback_url='+encodeURIComponent(back)+';end';
+ var o=document.getElementById('open');o.href=intent;o.style.display='block';
+ if(noapp){note.textContent='التطبيق غير مثبت عندك. نزّله من الزر ثم افتح هذا الرابط مرة ثانية، وستتابع الدوري تلقائيا.';document.getElementById('dl').className='btn p';o.className='btn g';}
+ else{note.textContent='جاري فتح التطبيق... لو ما انفتح اضغط "فتح في التطبيق".';setTimeout(function(){location.href=intent;},300);}
+}else{note.textContent='للمتابعة افتح الرابط من جوال أندرويد فيه التطبيق، أو تابع من المتصفح.';}
+})();
+</script>
+<script>
+(function(){
+var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
+var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[data-dl]'):null; if(!a)return;
+ var app=a.getAttribute('data-dl');
+ try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
+},true);
+})();
+</script>
+</body>
+</html>
