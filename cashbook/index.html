@@ -439,111 +439,141 @@ function demoIsRecord(x, rec){
   return true;
 }
 function purgeDemoState(st){
-  let removed = 0;
-  const sides = (st && st.sides) || {};
-  ['merchant','personal'].forEach(function(k){
-    const sd = sides[k];
-    if(!sd) return;
-    let hit = 0;
-    Object.keys(DEMO_RECORDS).forEach(function(key){
-      if(!Array.isArray(sd[key])) return;
-      const before = sd[key].length;
-      sd[key] = sd[key].filter(function(x){
-        return !DEMO_RECORDS[key].some(function(rec){ return demoIsRecord(x, rec); });
-      });
-      const n = before - sd[key].length;
-      if(n > 0){ hit += n; removed += n; }
-    });
-    if(hit > 0){
-      (sd.banks || []).forEach(function(b){ if(b && b.id === 'cash' && b.name === 'نقداً' && Number(b.balance) === 350) b.balance = 0; });
-      let inc = 0, sp = 0;
-      (sd.ops || []).forEach(function(o){ const a = Number(o.amount) || 0; if(a > 0) inc += a; else sp += -a; });
-      sd.income = inc; sd.spent = sp;
-      if(sd.usage && ((sd.usage.expense === 42 && sd.usage.banks === 30 && sd.usage.budget === 18) || (sd.usage.expense === 25 && sd.usage.banks === 12 && sd.usage.others === 9))) sd.usage = {};
-    }
-  });
-  if(st && !st.demoWipeV44){
-    const w = st.repWork || {};
-    const k = st.repIdeas || null;
-    const shopN = (w.shops || []).length, itemN = (w.items || []).length;
-    const ideasN = k ? ((k.visits || []).length + (k.returns || []).length + (k.counts || []).length + (k.custody || []).length + Object.keys(k.limits || {}).length + Object.keys(k.collect || {}).length) : 0;
-    const repsN = ['merchant','personal'].reduce(function(a, key){ const sd = st.sides && st.sides[key]; return a + ((sd && sd.reps) ? sd.reps.length : 0); }, 0);
-    const duesN = ['merchant','personal'].reduce(function(a, key){
-      const sd = st.sides && st.sides[key];
-      return a + ((sd && Array.isArray(sd.dues)) ? sd.dues.filter(function(d){ return d && (d.type === 'مندوب' || String(d.title || '').indexOf('دكان') >= 0); }).length : 0);
-    }, 0);
-    const hasRepName = !!(w.name && String(w.name).trim());
-    if(shopN || itemN || ideasN || repsN || duesN || hasRepName || st.myRepId){
-      if(!st.preDemoWipe44){
-        try{
-          st.preDemoWipe44 = {
-            at: new Date().toISOString(),
-            repWork: JSON.parse(JSON.stringify(w)),
-            repIdeas: k ? JSON.parse(JSON.stringify(k)) : null,
-            myRepId: st.myRepId || '',
-            reps: {
-              merchant: JSON.parse(JSON.stringify(((st.sides.merchant || {}).reps) || [])),
-              personal: JSON.parse(JSON.stringify(((st.sides.personal || {}).reps) || []))
-            }
-          };
-        }catch(e){}
-      }
-      st.repWork = {name:'', items:[], shops:[]};
-      st.repIdeas = {};
-      st.myRepId = '';
-      ['merchant','personal'].forEach(function(key){
-        const sd = st.sides && st.sides[key];
-        if(!sd) return;
-        sd.reps = [];
-        if(Array.isArray(sd.dues)) sd.dues = sd.dues.filter(function(d){ return !(d && (d.type === 'مندوب' || String(d.title || '').indexOf('دكان') >= 0)); });
-      });
-      removed += shopN + itemN + ideasN + repsN + duesN;
-    }
-    st.demoWipeV44 = true;
-  }
-  if(st && !st.demoWipeV47){
-    let hit2 = 0;
-    const backup = {at: new Date().toISOString(), dues: {merchant: [], personal: []}, occasions: {merchant: [], personal: []}, amanat: {merchant: [], personal: []}, recurring: {merchant: [], personal: []}};
-    const isDemo = function(x){
-      if(!x) return false;
-      if(x.type === 'مندوب') return true;
-      const t = String(x.title || x.name || x.label || '');
-      if(!t) return false;
-      if(t.indexOf('سعيد') >= 0 || t.indexOf('نور') >= 0) return true;
-      if(t.indexOf('دكان') >= 0) return true;
-      return false;
-    };
-    ['merchant','personal'].forEach(function(k){
-      const sd = sides[k];
-      if(!sd) return;
-      ['dues','occasions','amanat','recurring'].forEach(function(key){
-        if(!Array.isArray(sd[key])) return;
-        const keep = [], drop = [];
-        sd[key].forEach(function(x){ (isDemo(x) ? drop : keep).push(x); });
-        if(drop.length){
-          sd[key] = keep;
-          hit2 += drop.length;
-          backup[key][k] = drop;
-        }
-      });
-      if(sd.notified){ Object.keys(sd.notified).forEach(function(nk){ if(nk.indexOf('سعيد') >= 0 || nk.indexOf('نور') >= 0) delete sd.notified[nk]; }); }
-    });
-    if(hit2 > 0 && !st.preDemoWipe47) st.preDemoWipe47 = backup;
-    st.demoWipeV47 = true;
-    removed += hit2;
-  }
-  return removed;
+  /* 1.0.58: الحذف التلقائي بالاسم/النوع أُلغي — كان يحذف بيانات حقيقية. العلامات فقط. */
+  try{ if(st){ st.demoWipeV43 = true; st.demoWipeV44 = true; st.demoWipeV47 = true; } }catch(e){}
+  return 0;
 }
 
 const LS_KEY = 'cashbook_state_v3';
-function loadState(){
-  const p = new URLSearchParams(location.search);
-  if(p.get('fresh') === '1'){ localStorage.removeItem(LS_KEY); }
+/* ---------- 1.0.58: حماية البيانات والاسترجاع ---------- */
+function stateRecords(st){
   try{
-    const s = localStorage.getItem(LS_KEY);
-    if(s){
-      const parsed = JSON.parse(s);
-      if(parsed && parsed.sides && parsed.sides.merchant && parsed.sides.personal){
+    let n = 0;
+    const sides = (st && st.sides) || {};
+    ['merchant','personal'].forEach(function(k){
+      const sd = sides[k]; if(!sd) return;
+      ['ops','amanat','dues','occasions','recurring','budgets','products','reps','banks'].forEach(function(key){
+        if(Array.isArray(sd[key])) n += sd[key].length;
+      });
+    });
+    if(Array.isArray(st.projects)) n += st.projects.length;
+    return n;
+  }catch(e){ return 0; }
+}
+function stateShapeOk(st){ return !!(st && st.sides && st.sides.merchant && st.sides.personal); }
+const SNAP_KEYS = ['cashbook_snap1','cashbook_snap2','cashbook_snap3'];
+function snapMeta(){ try{ return JSON.parse(localStorage.getItem('cashbook_snap_meta') || '[]') || []; }catch(e){ return []; } }
+function setSnapMeta(a){ try{ localStorage.setItem('cashbook_snap_meta', JSON.stringify(a)); }catch(e){} }
+function snapshotRotate(reason){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw || raw.length > 2500000) return;
+    const meta = snapMeta();
+    const last = meta.length ? Number(meta[meta.length-1].ts || 0) : 0;
+    const force = reason === 'upgrade' || reason === 'sync' || reason === 'restore';
+    if(!force && Date.now() - last < 86400000) return;
+    try{ const s2 = localStorage.getItem(SNAP_KEYS[1]); if(s2) localStorage.setItem(SNAP_KEYS[2], s2); }catch(e){}
+    try{ const s1 = localStorage.getItem(SNAP_KEYS[0]); if(s1) localStorage.setItem(SNAP_KEYS[1], s1); }catch(e){}
+    localStorage.setItem(SNAP_KEYS[0], raw);
+    let st = null; try{ st = JSON.parse(raw); }catch(e){}
+    meta.push({key:SNAP_KEYS[0], ts:Date.now(), count:stateRecords(st), reason:reason||'auto'});
+    setSnapMeta(meta.slice(-10));
+  }catch(e){}
+}
+function restoreCandidates(){
+  const out = [];
+  const push = function(key, label){
+    let raw = null; try{ raw = localStorage.getItem(key); }catch(e){ return; }
+    if(!raw) return;
+    let st = null; try{ st = JSON.parse(raw); }catch(e){ return; }
+    if(!stateShapeOk(st)) return;
+    out.push({key:key, label:label, count:stateRecords(st), ts:Number(st.savedAt||0)||0, size:raw.length, state:st});
+  };
+  SNAP_KEYS.forEach(function(k,i){ push(k, 'نسخة داخلية ' + (i+1)); });
+  push('cashbook_pre_cloud_backup', 'نسخة قبل آخر مزامنة');
+  out.sort(function(x,y){ return (y.ts-x.ts) || (y.count-x.count); });
+  return out;
+}
+function findRecoverable(){
+  const c = restoreCandidates();
+  if(!c.length) return null;
+  c.sort(function(x,y){ return (y.count-x.count) || (y.ts-x.ts); });
+  return c[0].count > 0 ? c[0] : null;
+}
+function recordFp(x){
+  try{ return [x && (x.id||''), x && (x.title||x.name||x.label||''), x && (x.amount||''), x && (x.date||x.when||x.dueDate||'')].join('|'); }catch(e){ return ''; }
+}
+function mergeBack(list, add){
+  if(!Array.isArray(list) || !Array.isArray(add)) return 0;
+  const seen = {};
+  list.forEach(function(x){ seen[recordFp(x)] = 1; if(x && x.id) seen['id:'+x.id] = 1; });
+  let n = 0;
+  add.forEach(function(x){
+    if(!x) return;
+    const fp = recordFp(x), id = x && x.id;
+    if((id && seen['id:'+id]) || seen[fp]) return;
+    list.push(x); seen[fp] = 1; if(id) seen['id:'+id] = 1; n++;
+  });
+  return n;
+}
+function restoreFromPreWipe(st){
+  let n = 0;
+  try{
+    const b47 = st && st.preDemoWipe47;
+    if(b47){
+      ['merchant','personal'].forEach(function(k){
+        const sd = st.sides && st.sides[k]; if(!sd) return;
+        ['dues','occasions','amanat','recurring'].forEach(function(key){
+          if(b47[key] && b47[key][k]) n += mergeBack(Array.isArray(sd[key]) ? sd[key] : (sd[key] = []), b47[key][k]);
+        });
+      });
+    }
+    const b44 = st && st.preDemoWipe44;
+    if(b44){
+      ['merchant','personal'].forEach(function(k){
+        const sd = st.sides && st.sides[k]; if(!sd) return;
+        if(b44.reps && b44.reps[k]) n += mergeBack(Array.isArray(sd.reps) ? sd.reps : (sd.reps = []), b44.reps[k]);
+      });
+      if(b44.repWork && (!st.repWork || !Array.isArray(st.repWork.items) || !st.repWork.items.length)){ st.repWork = b44.repWork; n++; }
+      if(b44.repIdeas && (!st.repIdeas || !Object.keys(st.repIdeas).length)) st.repIdeas = b44.repIdeas;
+      if(b44.myRepId && !st.myRepId) st.myRepId = b44.myRepId;
+    }
+  }catch(e){}
+  return n;
+}
+function restorePick(key){
+  const c = restoreCandidates().filter(function(x){ return x.key === key; })[0];
+  if(!c){ toast('النسخة غير موجودة'); return; }
+  if(!confirm('استعادة ' + c.count + ' سجلًا من «' + c.label + '»؟ سيتم حفظ نسخة من وضعك الحالي أولًا.')) return;
+  try{ snapshotRotate('restore'); }catch(e){}
+  const st = c.state;
+  try{ normalizeLoadedState(st); }catch(e){}
+  delete st.__loadFailed;
+  st.__recoveredFrom = c.key;
+  state = st;
+  saveState();
+  toast('تمت الاستعادة: ' + c.count + ' سجلًا');
+  go('#/home');
+}
+function screenRestore(){
+  const cands = restoreCandidates();
+  const rows = cands.length ? cands.map(function(c){
+    const d = c.ts ? fmtDate(new Date(c.ts).toISOString().slice(0,10)) : 'بدون تاريخ';
+    return '<div class="card"><div class="card-title"><span>' + c.label + '</span><span>' + c.count + ' سجلًا</span></div>' +
+      '<div class="card-sub" style="margin-top:6px;">التاريخ: ' + d + '</div>' +
+      '<button class="btn" style="margin-top:10px;" onclick="restorePick(\'' + c.key + '\')">معاينة واستعادة</button></div>';
+  }).join('') : '<div class="card"><div class="card-sub">لا توجد نسخ داخلية محفوظة بعد.</div></div>';
+  return header('استرجاع البيانات') +
+    '<div class="screen">' +
+    (state.__loadFailed ? '<div class="note" style="background:var(--red-soft);color:var(--red);">تعذّر تحميل بياناتك، ولم يُكتب أي شيء فوقها. اختر نسخة للاستعادة.</div>' : '') +
+    '<div class="note">الاستعادة تضع النسخة مكان البيانات الحالية، وتُبقي نسخة من وضعك الحالي أولًا. لا يُحذف أي شيء تلقائيًا.</div>' +
+    rows +
+    '<div class="card"><div class="card-title"><span>من ملف</span></div>' +
+    '<div class="card-sub" style="margin-top:8px;">ملف نسخة احتياطية من جهازك.</div>' +
+    '<button class="btn ghost" style="margin-top:10px;" onclick="go(\'#/backup\')">فتح النسخة الاحتياطية</button></div>' +
+    '</div>' + bnav('settings');
+}
+function normalizeLoadedState(parsed){
         ['merchant','personal'].forEach(k=>{ if(!parsed.sides[k].budgets) parsed.sides[k].budgets = JSON.parse(JSON.stringify(DEFAULT_STATE.sides[k].budgets)); });
         ['merchant','personal'].forEach(k=>{ (parsed.sides[k].amanat||[]).forEach((a,i)=>{ if(!a.id) a.id = 'am_' + k + '_' + i; if(!a.history) a.history = [];
           if(!Array.isArray(a.moves)){ a.moves = []; if(Number(a.amount) > 0) a.moves.push({id:'mv0_' + k + '_' + i, kind:'in', amount: Number(a.amount), date: isoOf(new Date()), note:'الرصيد الافتتاحي', img: a.img || null}); }
@@ -572,22 +602,60 @@ function loadState(){
             if(m){ parsed.myRepId = m.id; break; }
           }
         }
-        try{
-          const removedDemo = purgeDemoState(parsed);
-          if(removedDemo > 0){
-            parsed.savedAt = Date.now();
-            localStorage.setItem(LS_KEY, JSON.stringify(parsed));
-            try{ localStorage.setItem('cashbook_demo_purged', String(removedDemo)); }catch(e){}
-          }
-        }catch(e){}
+}
+function loadState(){
+  let raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){}
+  if(raw){
+    try{
+      const parsed = JSON.parse(raw);
+      if(stateShapeOk(parsed)){
+        normalizeLoadedState(parsed);
+        const back = restoreFromPreWipe(parsed);
+        if(back > 0){
+          try{ parsed.savedAt = Date.now(); localStorage.setItem(LS_KEY, JSON.stringify(parsed)); window.__pendingRestoreToast = back; }catch(e){}
+        }
         return parsed;
       }
-    }
-  }catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }catch(e){}
+    try{ localStorage.setItem('cashbook_state_v3_corrupt', raw); }catch(e){}
+  }
+  const rec = findRecoverable();
+  if(rec){
+    try{ localStorage.setItem('cashbook_recovered_from', rec.key); }catch(e){}
+    const st = rec.state;
+    try{ normalizeLoadedState(st); }catch(e){}
+    st.__recoveredFrom = rec.key;
+    window.__pendingRestoreToast = -1;
+    return st;
+  }
+  const def = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  if(raw) def.__loadFailed = true;
+  return def;
 }
-function saveState(){ aggCache = {}; state.savedAt = Date.now(); try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast('المساحة ممتلئة: احذف صورة قديمة ثم أعد المحاولة'); } scheduleSnapshot(); if(typeof cloudQueuePush === 'function') cloudQueuePush(); }
+
+function stateCmp(){
+  try{ const c = Object.assign({}, state); delete c.savedAt; delete c.rev; delete c.cloudAt; return JSON.stringify(c); }catch(e){ return ''; }
+}
+function saveState(){
+  aggCache = {};
+  const cmp = stateCmp();
+  if(cmp && cmp === __lastCmp) return;
+  __lastCmp = cmp;
+  state.savedAt = Date.now();
+  try{ state.rev = (Number(state.rev)||0) + 1; }catch(e){}
+  if(state && state.__loadFailed){
+    try{ toast('تعذّر تحميل بياناتك، ولم يُكتب أي شيء فوقها. افتح «استرجاع البيانات»'); }catch(e){}
+    return;
+  }
+  try{ snapshotRotate('auto'); }catch(e){}
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast('المساحة ممتلئة: احذف صورة قديمة ثم أعد المحاولة'); }
+  scheduleSnapshot();
+  if(typeof cloudQueuePush === 'function') cloudQueuePush();
+}
 let state = loadState();
+let __lastCmp = '';
+try{ __lastCmp = stateCmp(); }catch(e){}
 function S(){ return state.sides[state.side]; }
 function otherSide(){ return state.side === 'merchant' ? 'personal' : 'merchant'; }
 function setSide(s){
@@ -1846,6 +1914,7 @@ function drawerHTML(){
       ${item('المناسبات', ICONS.calendar, "closeDrawer();go('#/occasions')")}
       ${item('الراتب والشهر الجديد', ICONS.salary, "closeDrawer();go('#/salary')")}
       ${item('النسخة الاحتياطية', ICONS.backup, "closeDrawer();go('#/backup')")}
+      ${item('استرجاع البيانات', ICONS.backup, "closeDrawer();go('#/restore')")}
       ${item('أمانات الغير', ICONS.others, "closeDrawer();go('#/others')")}
       ${item('كشف حساب العميل', ICONS.statement, "closeDrawer();go('#/client')")}`;
   const general = `${sec('عام')}
@@ -1907,6 +1976,7 @@ function drawerHTML(){
       ${item('المناسبات', ICONS.calendar, "closeDrawer();go('#/occasions')")}
       ${item('الراتب والشهر الجديد', ICONS.salary, "closeDrawer();go('#/salary')")}
       ${item('النسخة الاحتياطية', ICONS.backup, "closeDrawer();go('#/backup')")}
+      ${item('استرجاع البيانات', ICONS.backup, "closeDrawer();go('#/restore')")}
       ${sec('الآخرون')}
       ${item('أمانات الغير', ICONS.others, "closeDrawer();go('#/others')")}
       ${item('كشف حساب العميل', ICONS.statement, "closeDrawer();go('#/client')")}
@@ -3800,7 +3870,7 @@ function setProfileQuiet(patch){
 }
 function setCurrency(sym, name){ setProfile({currency:sym, currencyName:name}); toast('تم تغيير العملة'); }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.57';
+const APP_VERSION = '1.0.58';
 const UPDATE_JSON = 'https://tournament-organizer-app.github.io/cashbook/version.json';
 let upd = {state:'idle', latest:'', note:'', url:''};   // idle | checking | latest | new | err
 
@@ -4310,6 +4380,11 @@ function screenBackup(){
         <input id="restore-input" type="file" accept="application/json,.json" style="display:none" onchange="onBackupFile(this)">
         ${restoreCardHTML()}
         ${restoreData ? '' : `<button class="btn" style="margin-top:12px;background:var(--green-soft);color:var(--text);box-shadow:none;" onclick="document.getElementById('restore-input').click()">اختار ملف النسخة</button>`}
+      </div>
+      <div class="card">
+        <div class="card-title"><span>نسخ داخلية للاسترجاع</span></div>
+        <div class="card-sub" style="margin-top:8px;">نسخ تلقائية يحفظها التطبيق قبل أي تغيير كبير، تستعيد منها لو اختفت بياناتك.</div>
+        <button class="btn" style="margin-top:10px;background:var(--green-soft);color:var(--text);box-shadow:none;" onclick="go('#/restore')">فتح شاشة الاسترجاع</button>
       </div>
     </div>
     ${bnav('home')}
@@ -5246,6 +5321,41 @@ async function cloudPush(){
   const s = sessGet();
   if(!cloudReady() || !s) return false;
   state.ownerId = s.user.id;
+  const localCount = stateRecords(state);
+  let cloudRow = null, cloudRev = 0, cloudCount = 0;
+  try{
+    cloudRow = await cloudPull();
+    if(cloudRow && cloudRow.data){ cloudRev = Number(cloudRow.data.rev) || 0; cloudCount = stateRecords(cloudRow.data); }
+  }catch(e){ cloudRow = null; }
+  /* ممنوع رفع حالة فاضية فوق حالة فيها بيانات */
+  if(localCount === 0 && cloudCount > 0){
+    try{
+      const incoming = cloudRow.data;
+      normalizeLoadedState(incoming);
+      try{ localStorage.setItem('cashbook_pre_cloud_backup', JSON.stringify(state)); }catch(e){}
+      state = incoming;
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+      try{ localStorage.removeItem('cashbook_cloud_dirty'); }catch(e){}
+      toast('تم تحميل بياناتك من الحساب');
+      render();
+    }catch(e){}
+    return false;
+  }
+  /* آخر كتابة تكسب: لو نسخة السحابة أحدث، لا نكتب فوقها */
+  if(cloudCount > 0 && cloudRev > (Number(state.rev)||0) && cloudCount >= localCount){
+    try{
+      const incoming = cloudRow.data;
+      normalizeLoadedState(incoming);
+      try{ localStorage.setItem('cashbook_pre_cloud_backup', JSON.stringify(state)); }catch(e){}
+      state = incoming;
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+      try{ localStorage.removeItem('cashbook_cloud_dirty'); }catch(e){}
+      toast('بياناتك في الحساب أحدث، تم تحميلها');
+      render();
+    }catch(e){}
+    return false;
+  }
+  state.rev = Math.max(Number(state.rev)||0, cloudRev) + 1;
   const body = [{user_id: s.user.id, data: state, updated_at: new Date().toISOString()}];
   const r = await cloudFetch('/rest/v1/states', {
     method: 'POST',
@@ -5254,6 +5364,7 @@ async function cloudPush(){
   });
   if(!r.ok) throw new Error('تعذّر الحفظ في السحابة');
   cloudDirty = false;
+  try{ localStorage.removeItem('cashbook_cloud_dirty'); }catch(e){}
   state.cloudAt = new Date().toISOString();
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
   return true;
@@ -5276,9 +5387,9 @@ async function cloudAfterSignIn(){
     if(!row){
       if(foreign){
         try{ localStorage.setItem('cashbook_pre_cloud_backup', JSON.stringify(state)); }catch(e){}
-        resetToEmptyState(uid);
+        try{ snapshotRotate('sync'); }catch(e){}
         await cloudPush();
-        toast('حساب جديد: بدأ فارغًا');
+        toast('تمت المزامنة مع الحساب، وبياناتك على الجهاز كما هي');
       } else {
         state.ownerId = uid;
         await cloudPush();
@@ -5313,6 +5424,7 @@ async function cloudAfterSignIn(){
 }
 function cloudQueuePush(){
   cloudDirty = true;
+  try{ localStorage.setItem('cashbook_cloud_dirty', '1'); }catch(e){}
   if(!cloudReady() || !sessGet() || !navigator.onLine) return;
   clearTimeout(cloudTimer);
   cloudTimer = setTimeout(cloudFlushNow, 6000);
@@ -5396,6 +5508,33 @@ async function cloudFlushNow(){
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') cloudFlushNow(); });
 window.addEventListener('pagehide', cloudFlushNow);
+async function cloudBootSync(){
+  if(!cloudReady() || !sessGet()) return;
+  let dirty = false;
+  try{ dirty = localStorage.getItem('cashbook_cloud_dirty') === '1'; }catch(e){}
+  if(dirty){ cloudDirty = true; await cloudFlushNow(); return; }
+  try{
+    const row = await cloudPull();
+    if(!row || !row.data) return;
+    const incoming = row.data;
+    if(!stateShapeOk(incoming)) return;
+    const cloudRev = Number(incoming.rev) || 0;
+    const localRev = Number(state.rev) || 0;
+    const cloudCount = stateRecords(incoming), localCount = stateRecords(state);
+    if(cloudCount === 0 && localCount > 0) return;
+    if(cloudRev > localRev && cloudCount >= localCount){
+      try{ localStorage.setItem('cashbook_pre_cloud_backup', JSON.stringify(state)); }catch(e){}
+      normalizeLoadedState(incoming);
+      state = incoming;
+      state.savedAt = row.updated_at ? Date.parse(row.updated_at) : Date.now();
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+      toast('تم تحديث بياناتك من الحساب');
+      render();
+    }
+  }catch(e){}
+}
+
+setTimeout(function(){ try{ cloudBootSync(); }catch(e){} }, 2500);
 
 /* ---------- شاشة المالك ---------- */
 let ownerOverview = null, ownerBusy = false, ownerErr = '';
@@ -7676,7 +7815,12 @@ function exportShops(){
   askExport('الدكاكين', lines, 'shops');
 }
 function render(drawerOpen){
+  if(window.__pendingRestoreToast){
+    const __n = window.__pendingRestoreToast; window.__pendingRestoreToast = 0;
+    setTimeout(function(){ try{ toast(__n > 0 ? ('تم استرجاع ' + __n + ' سجلًا كان محذوفًا') : 'تم تحميل بياناتك من نسخة داخلية محفوظة'); }catch(e){} }, 400);
+  }
   const p = new URLSearchParams(location.search);
+
   const hash = location.hash || '#/home';
   let html;
   if(hash === '#/home') html = screenHome();
@@ -7697,6 +7841,7 @@ function render(drawerOpen){
   else if(hash === '#/family') html = screenFamily();
   else if(hash === '#/dues') html = screenDues();
   else if(hash === '#/backup') html = screenBackup();
+  else if(hash === '#/restore') html = screenRestore();
   else if(hash === '#/occasions') html = screenOccasions();
   else if(hash === '#/recurring') html = screenRecurring();
   else if(hash === '#/settings') html = screenSettings();
