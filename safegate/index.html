@@ -32,7 +32,7 @@ small{display:block;color:var(--mut);margin-top:10px;line-height:1.7;font-size:1
  <h1>Safe Gate</h1>
  <p class="s">شحن الألعاب والتطبيقات والاشتراكات. اختر المنتج والباقة، ثم أرسل طلبك على واتساب.</p>
  <div class="card">
-  <a class="btn p" href="SafeGate.apk">تحميل للأندرويد (APK)</a>
+  <a class="btn p" data-dl="safegate" href="SafeGate.apk">تحميل للأندرويد (APK)</a>
   <small>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك. قد يظهر تنبيه أمان من النظام، وهذا طبيعي للتطبيقات خارج المتجر.</small>
  </div>
  <div class="card">
@@ -44,5 +44,16 @@ small{display:block;color:var(--mut);margin-top:10px;line-height:1.7;font-size:1
  </div>
  <a class="btn g" href="../">كل التطبيقات</a>
 </div>
+<script>
+(function(){
+var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
+var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[data-dl]'):null; if(!a)return;
+ var app=a.getAttribute('data-dl');
+ try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
+},true);
+})();
+</script>
 </body>
 </html>
