@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم Safe Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#12805C; --green-dark:#0D6A4B; --green-soft:#E7F4EE;
+    --bg:#F1F5F3; --card:#fff; --text:#15211B; --muted:#7C8882; --border:#E6ECE9;
+    --red:#D2402F; --red-soft:#FBEBE8; --amber:#B45309; --amber-soft:#FCF4DC;
+    --shadow:0 1px 2px rgba(15,60,44,.05), 0 6px 18px rgba(15,60,44,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px;padding-bottom:76px}
+  header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  header h1{font-size:17px;margin:0;flex:1;font-weight:800}
+  header button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:7px 11px;font-family:inherit;font-size:13px;font-weight:700}
+  main{padding:14px;max-width:820px;margin:0 auto}
+  .card{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+  .muted{color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}
+  #pq{flex:1;min-width:0}
+  .row .btn.small{flex:0 0 auto;padding:12px 14px}
+  .btn{border:0;border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;font-weight:700;background:var(--green);color:#fff;width:100%}
+  .btn.ghost{background:var(--green-soft);color:var(--green-dark)}
+  .btn.danger{background:var(--red-soft);color:var(--red)}
+  .btn.small{padding:8px 12px;font-size:13px;width:auto}
+  input,select,textarea{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text)}
+  textarea{min-height:74px;line-height:1.6}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+  .item{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .item:last-child{border-bottom:0}
+  .item .t{flex:1;min-width:0}
+  .item .t b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .t span{font-size:12.5px;color:var(--muted)}
+  .pill{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);white-space:nowrap}
+  .pill.off{background:var(--red-soft);color:var(--red)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+  nav{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:30}
+  nav button{flex:1;border:0;background:transparent;padding:9px 4px 11px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--muted)}
+  nav button.on{color:var(--green-dark)}
+  nav button.on:after{content:'';display:block;width:22px;height:3px;border-radius:2px;background:var(--green-dark);margin:4px auto 0}
+  .sheet{position:fixed;inset:0;background:rgba(8,24,18,.45);z-index:40;display:flex;align-items:flex-end}
+  .sheet .inner{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px 24px;max-width:820px;margin:0 auto}
+  .sheet h2{font-size:16px;margin:0 0 6px}
+  .toast{position:fixed;inset-inline:14px;bottom:88px;background:#15211B;color:#fff;padding:11px 14px;border-radius:12px;font-size:13.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .login{max-width:420px;margin:8vh auto;padding:0 14px}
+  .login .card{padding:18px}
+  .login h1{font-size:20px;margin:0 0 4px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);padding:6px 0}
+  .chk input{width:auto}
+  .empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13.5px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxwpR95NyEpEfya5XD1BPAs_KnJvVMgEUu-_t-JHjNXzVE8Zsylk7sEnA14vrKA25YV/exec';
+const TOKEN_KEY = 'sg_panel_token';
+const ME_KEY = 'sg_panel_me';
+let state = { token: localStorage.getItem(TOKEN_KEY) || '', me: null, tab: 'products', products: [], texts: [], orders: [], users: [], rates: null, q: '', edit: null, loading: false };
+try { state.me = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) { state.me = null; }
+
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) { const t = el('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); }
+
+async function api(body) {
+  const payload = Object.assign({}, body);
+  if (state.token && !payload.token) payload.token = state.token;
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const j = await r.json();
+  if (j && j.ok === false && j.error === 'login-again') { logout(true); throw new Error('انتهت الجلسة، سجّل الدخول مرة أخرى.'); }
+  return j;
+}
+function errText(code) {
+  return ({
+    'no-permission': 'لا توجد صلاحية لهذا الإجراء.',
+    'login-again': 'انتهت الجلسة، سجّل الدخول مرة أخرى.',
+    'bad-email': 'البريد الإلكتروني غير صحيح.',
+    'weak': 'كلمة السر قصيرة، 8 أحرف على الأقل.',
+    'bad-code': 'الكود غير صحيح أو انتهت صلاحيته.',
+    'row-changed-reload': 'تغيّرت الصفوف، حدّث القائمة وحاول مرة أخرى.',
+    'bad-row': 'الصف غير موجود.',
+    'no-rates': 'لم يتم إدخال سعر الصرف اليوم.',
+    'bad-rate': 'سعر الصرف غير صحيح.',
+    'owner-protected': 'لا يمكن تعديل حساب المالك.',
+    'too-many': 'وصلت للحد الأقصى من الحسابات.',
+    'missing-name-or-section': 'اسم المنتج والقسم مطلوبان.',
+    'bad-image': 'الصورة غير مناسبة (PNG أو JPG أو WebP).'
+  })[code] || ('تعذّر تنفيذ العملية: ' + code);
+}
+
+/* ---------- login ---------- */
+function renderLogin() {
+  el('app').innerHTML = `
+    <div class="login">
+      <div class="card">
+        <h1>لوحة تحكم Safe Gate</h1>
+        <p class="muted">ادخل ببريد حساب المالك أو المشرف وكلمة السر التي في التطبيق.</p>
+        <label>البريد الإلكتروني</label>
+        <input id="li-user" type="email" inputmode="email" autocomplete="username" dir="ltr">
+        <label>كلمة السر</label>
+        <input id="li-pass" type="password" autocomplete="current-password" dir="ltr">
+        <div style="height:12px"></div>
+        <button class="btn" id="li-go">دخول</button>
+        <p class="muted" id="li-msg" style="margin:12px 0 0"></p>
+      </div>
+    </div>`;
+  el('li-go').onclick = async () => {
+    const user = el('li-user').value.trim().toLowerCase();
+    const pass = el('li-pass').value;
+    if (!user || !pass) { el('li-msg').textContent = 'اكتب البريد وكلمة السر.'; return; }
+    el('li-go').disabled = true; el('li-msg').textContent = 'جارٍ التحقق…';
+    try {
+      const j = await api({ action: 'login', user, pass });
+      if (!j.ok) { el('li-msg').textContent = errText(j.error); el('li-go').disabled = false; return; }
+      state.token = j.token; state.me = j.me;
+      localStorage.setItem(TOKEN_KEY, j.token); localStorage.setItem(ME_KEY, JSON.stringify(j.me));
+      state.tab = 'products'; render(); load();
+    } catch (e) { el('li-msg').textContent = String(e.message || e); el('li-go').disabled = false; }
+  };
+  el('li-pass').onkeydown = (e) => { if (e.key === 'Enter') el('li-go').click(); };
+}
+function logout(silent) {
+  state.token = ''; state.me = null;
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(ME_KEY);
+  if (!silent) toast('تم تسجيل الخروج');
+  renderLogin();
+}
+
+/* ---------- shell ---------- */
+const TABS = [
+  { id: 'products', label: 'المنتجات' },
+  { id: 'texts', label: 'النصوص' },
+  { id: 'orders', label: 'الطلبات' },
+  { id: 'users', label: 'الحسابات' },
+  { id: 'rates', label: 'سعر الصرف' }
+];
+function render() {
+  if (!state.token) { renderLogin(); return; }
+  const body = { products: screenProducts, texts: screenTexts, orders: screenOrders, users: screenUsers, rates: screenRates }[state.tab]();
+  el('app').innerHTML = `
+    <header>
+      <h1>لوحة التحكم</h1>
+      <span style="font-size:12px;opacity:.85">${esc(state.me ? state.me.user : '')}</span>
+      <button id="lo">خروج</button>
+    </header>
+    <main>${body}</main>
+    <nav>${TABS.map((t) => `<button data-tab="${t.id}" class="${state.tab === t.id ? 'on' : ''}">${t.label}</button>`).join('')}</nav>`;
+  el('lo').onclick = () => logout();
+  document.querySelectorAll('nav button').forEach((b) => { b.onclick = () => { state.tab = b.dataset.tab; state.edit = null; render(); load(); }; });
+  bindScreen();
+}
+
+/* ---------- products ---------- */
+function screenProducts() {
+  const q = state.q.trim().toLowerCase();
+  const rows = state.products.filter((p) => !q || (p.name + ' ' + p.pack + ' ' + p.section).toLowerCase().includes(q));
+  return `
+    <div class="card">
+      <div class="row" style="gap:8px">
+        <input id="pq" placeholder="ابحث عن منتج أو باقة" value="${esc(state.q)}">
+        <button class="btn small" id="pnew" style="white-space:nowrap">+ جديد</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">${rows.length} باقة. اضغط أي باقة لتعديل السعر أو التوفّر.</p>
+    </div>
+    <div class="card">
+      ${rows.length ? rows.map((p) => `
+        <div class="item" data-row="${p.row}">
+          <div class="t"><b>${esc(p.name)} · ${esc(p.pack)}</b><span>${esc(p.section)} — ${esc(p.price || 'بلا سعر')} ${esc(p.cur || '')}</span></div>
+          <span class="pill ${String(p.avail).includes('لا') ? 'off' : ''}">${esc(p.avail || 'نعم')}</span>
+        </div>`).join('') : '<div class="empty">لا توجد نتائج.</div>'}
+    </div>`;
+}
+function productSheet(p) {
+  const isNew = !p;
+  const v = p || { section: 'ألعاب', name: '', pack: '', price: '', avail: 'نعم', field: 'ID اللاعب', logo: '', old: '', badge: '', egp: '', usdt: '', note: '', cur: 'SDG' };
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  sheet.innerHTML = `
+    <div class="inner">
+      <h2>${isNew ? 'باقة جديدة' : 'تعديل الباقة'}</h2>
+      <p class="muted">${isNew ? 'أضف باقة جديدة للمتجر.' : esc(p.name) + ' · ' + esc(p.pack)}</p>
+      <div class="grid2">
+        <div><label>القسم</label><input id="f-section" value="${esc(v.section)}"></div>
+        <div><label>المنتج</label><input id="f-name" value="${esc(v.name)}"></div>
+        <div><label>الباقة</label><input id="f-pack" value="${esc(v.pack)}"></div>
+        <div><label>السعر</label><input id="f-price" value="${esc(v.price)}" dir="ltr"></div>
+        <div><label>العملة</label><select id="f-cur">
+          <option value="SDG" ${v.cur === 'SDG' ? 'selected' : ''}>جنيه سوداني</option>
+          <option value="EGP" ${v.cur === 'EGP' ? 'selected' : ''}>جنيه مصري</option>
+          <option value="USD" ${v.cur === 'USD' ? 'selected' : ''}>دولار</option></select></div>
+        <div><label>متوفر</label><select id="f-avail">
+          <option value="نعم" ${v.avail !== 'لا' ? 'selected' : ''}>نعم</option>
+          <option value="لا" ${v.avail === 'لا' ? 'selected' : ''}>لا</option></select></div>
+        <div><label>الحقل المطلوب من الزبون</label><input id="f-field" value="${esc(v.field)}"></div>
+        <div><label>شارة</label><input id="f-badge" value="${esc(v.badge)}" placeholder="عرض / الأكثر طلباً / جديد"></div>
+        <div><label>السعر قبل العرض</label><input id="f-old" value="${esc(v.old)}" dir="ltr"></div>
+        <div><label>السعر بالجنيه المصري</label><input id="f-egp" value="${esc(v.egp)}" dir="ltr"></div>
+        <div><label>السعر بالدولار (USDT)</label><input id="f-usdt" value="${esc(v.usdt)}" dir="ltr"></div>
+        <div><label>رابط الشعار</label><input id="f-logo" value="${esc(v.logo)}" dir="ltr"></div>
+      </div>
+      <label>ملاحظة تحت التطبيق</label>
+      <textarea id="f-note">${esc(v.note)}</textarea>
+      <div style="height:14px"></div>
+      <button class="btn" id="f-save">${isNew ? 'إضافة الباقة' : 'حفظ التعديل'}</button>
+      ${isNew ? '' : '<div style="height:8px"></div><button class="btn danger" id="f-del">حذف الباقة</button>'}
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="f-close">إلغاء</button>
+    </div>`;
+  document.body.appendChild(sheet);
+  const close = () => sheet.remove();
+  sheet.onclick = (e) => { if (e.target === sheet) close(); };
+  el('f-close').onclick = close;
+  el('f-save').onclick = async () => {
+    const fields = {
+      section: el('f-section').value.trim(), name: el('f-name').value.trim(), pack: el('f-pack').value.trim(),
+      price: el('f-price').value.trim(), cur: el('f-cur').value, avail: el('f-avail').value, field: el('f-field').value.trim(),
+      badge: el('f-badge').value.trim(), old: el('f-old').value.trim(), egp: el('f-egp').value.trim(),
+      usdt: el('f-usdt').value.trim(), logo: el('f-logo').value.trim(), note: el('f-note').value.trim()
+    };
+    if (!fields.name || !fields.section) { toast('اسم المنتج والقسم مطلوبان'); return; }
+    el('f-save').disabled = true;
+    try {
+      const j = isNew ? await api({ action: 'add', rows: [fields] }) : await api({ action: 'update', row: p.row, name: p.name, fields });
+      if (!j.ok) { toast(errText(j.error)); el('f-save').disabled = false; return; }
+      close(); toast(isNew ? 'تمت إضافة الباقة' : 'تم حفظ التعديل'); load();
+    } catch (e) { toast(String(e.message || e)); el('f-save').disabled = false; }
+  };
+  if (!isNew) el('f-del').onclick = async () => {
+    if (!confirm('حذف «' + p.name + ' · ' + p.pack + '» نهائياً؟')) return;
+    try {
+      const j = await api({ action: 'delete', row: p.row, name: p.name });
+      if (!j.ok) { toast(errText(j.error)); return; }
+      close(); toast('تم الحذف'); load();
+    } catch (e) { toast(String(e.message || e)); }
+  };
+}
+
+/* ---------- texts ---------- */
+function screenTexts() {
+  return `
+    <div class="card">
+      <p class="muted" style="margin:0">هذه النصوص تظهر في التطبيق والمتجر: رسالة الطلب على واتساب، رسالة المشاركة، والعبارات القصيرة. عدّلها ثم اضغط حفظ.</p>
+    </div>
+    <div class="card">
+      ${state.texts.length ? state.texts.map((t) => `
+        <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <label style="margin-top:0">${esc(t.label || t.key)}</label>
+          <textarea data-key="${esc(t.key)}" data-row="${t.row}" ${String(t.value).length > 60 ? '' : 'style="min-height:52px"'}>${esc(t.value)}</textarea>
+          <div class="muted" style="margin-top:4px;direction:ltr;text-align:right;font-size:11.5px">${esc(t.key)}</div>
+        </div>`).join('') : '<div class="empty">لا توجد نصوص بعد.</div>'}
+      <div style="height:12px"></div>
+      <button class="btn" id="tx-save">حفظ النصوص</button>
+    </div>`;
+}
+
+/* ---------- orders ---------- */
+function screenOrders() {
+  return `
+    <div class="card"><p class="muted" style="margin:0">الطلبات غير المشحونة. عند الشحن اكتب السعر النهائي والعملة، ثم اضغط «تم الشحن» ليظهر للزبون وتُسجَّل في المبيعات.</p></div>
+    ${state.orders.length ? state.orders.map((o) => `
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div><b>${esc(o.product)} · ${esc(o.pack)}</b><div class="muted">${esc(o.id)} · ${esc(o.date)}</div></div>
+          <span class="pill warn">${esc(o.status || 'جديد')}</span>
+        </div>
+        <div class="muted" style="margin-top:8px">${esc(o.field)}: ${esc(o.value || '—')} · الدفع: ${esc(o.pay)} · واتساب: ${esc(o.whatsapp)}</div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label style="margin-top:0">السعر النهائي</label><input data-price="${esc(o.id)}" value="${esc(o.amount)}" dir="ltr"></div>
+          <div><label style="margin-top:0">العملة</label><select data-cur="${esc(o.id)}">
+            <option value="SDG" ${o.currency === 'SDG' ? 'selected' : ''}>SDG</option>
+            <option value="EGP" ${o.currency === 'EGP' ? 'selected' : ''}>EGP</option>
+            <option value="USDT" ${o.currency === 'USDT' ? 'selected' : ''}>USDT</option></select></div>
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn" data-ship="${esc(o.id)}">تم الشحن</button>
+      </div>`).join('') : '<div class="card"><div class="empty">لا توجد طلبات معلّقة.</div></div>'}`;
+}
+
+/* ---------- users ---------- */
+const PERMS = [
+  { id: 'add', label: 'إضافة منتجات' }, { id: 'edit', label: 'تعديل' }, { id: 'delete', label: 'حذف' },
+  { id: 'sale', label: 'الطلبات والمبيعات' }, { id: 'rates', label: 'سعر الصرف' }
+];
+function screenUsers() {
+  const isOwner = state.me && state.me.role === 'owner';
+  return `
+    <div class="card"><p class="muted" style="margin:0">${isOwner ? 'حسابات الفريق. المشرف يدخل من نفس شاشة الدخول ويضع كلمة سره من كود يصله بالبريد.' : 'عرض الحسابات متاح للمالك فقط.'}</p></div>
+    ${isOwner ? `<div class="card">
+      ${state.users.map((u) => `
+        <div class="item" style="cursor:default">
+          <div class="t"><b dir="ltr" style="text-align:right">${esc(u.user)}</b><span>${esc(u.role === 'owner' ? 'مالك' : 'مشرف')} · ${esc(u.perms || 'بلا صلاحيات')}</span></div>
+          <span class="pill ${u.active === 'yes' ? '' : 'off'}">${u.active === 'yes' ? 'مفعّل' : 'موقوف'}</span>
+          ${u.role === 'owner' ? '' : `<button class="btn small ghost" data-user="${esc(u.user)}">تعديل</button>`}
+        </div>`).join('')}
+      <div style="height:10px"></div>
+      <button class="btn" id="u-new">+ حساب مشرف</button>
+    </div>` : ''}`;
+}
+function userSheet(u) {
+  const isNew = !u;
+  const perms = (u && u.perms ? u.perms.split(',') : ['edit']);
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  sheet.innerHTML = `
+    <div class="inner">
+      <h2>${isNew ? 'حساب مشرف جديد' : 'تعديل الحساب'}</h2>
+      <label>البريد الإلكتروني</label>
+      <input id="u-email" dir="ltr" value="${esc(u ? u.user : '')}" ${isNew ? '' : 'disabled'}>
+      <label>الصلاحيات</label>
+      ${PERMS.map((p) => `<div class="chk"><input type="checkbox" id="u-p-${p.id}" ${perms.includes(p.id) ? 'checked' : ''}><span>${p.label}</span></div>`).join('')}
+      ${isNew ? '' : `<label>الحالة</label><select id="u-active">
+        <option value="yes" ${u.active === 'yes' ? 'selected' : ''}>مفعّل</option>
+        <option value="no" ${u.active !== 'yes' ? 'selected' : ''}>موقوف</option></select>`}
+      <div style="height:14px"></div>
+      <button class="btn" id="u-save">${isNew ? 'إضافة الحساب' : 'حفظ'}</button>
+      ${isNew ? '' : '<div style="height:8px"></div><button class="btn danger" id="u-del">حذف الحساب</button>'}
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="u-close">إلغاء</button>
+    </div>`;
+  document.body.appendChild(sheet);
+  const close = () => sheet.remove();
+  sheet.onclick = (e) => { if (e.target === sheet) close(); };
+  el('u-close').onclick = close;
+  el('u-save').onclick = async () => {
+    const sel = PERMS.filter((p) => el('u-p-' + p.id).checked).map((p) => p.id);
+    const body = { action: 'user_save', user: (isNew ? el('u-email').value.trim().toLowerCase() : u.user), perms: sel, active: isNew ? true : el('u-active').value === 'yes' };
+    if (!body.user) { toast('اكتب البريد الإلكتروني'); return; }
+    try {
+      const j = await api(body);
+      if (!j.ok) { toast(errText(j.error)); return; }
+      close(); toast('تم الحفظ'); load();
+    } catch (e) { toast(String(e.message || e)); }
+  };
+  if (!isNew) el('u-del').onclick = async () => {
+    if (!confirm('حذف حساب ' + u.user + '؟')) return;
+    try {
+      const j = await api({ action: 'user_delete', user: u.user });
+      if (!j.ok) { toast(errText(j.error)); return; }
+      close(); toast('تم الحذف'); load();
+    } catch (e) { toast(String(e.message || e)); }
+  };
+}
+
+/* ---------- rates ---------- */
+function screenRates() {
+  const r = state.rates || {};
+  return `
+    <div class="card">
+      <p class="muted" style="margin:0 0 6px">سعر الصرف الذي يُحسب عليه كل شيء. أدخله كل صباح.</p>
+      <div class="grid2">
+        <div><label>دولار ← جنيه سوداني</label><input id="r-sdg" dir="ltr" value="${esc(r.sdg || '')}"></div>
+        <div><label>دولار ← جنيه مصري</label><input id="r-egp" dir="ltr" value="${esc(r.egp || '')}"></div>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn" id="r-save">حفظ سعر اليوم</button>
+      <p class="muted" style="margin:10px 0 0">${state.rates && state.rates.stale ? 'آخر سعر قديم، حدّثه.' : 'السعر محدّث.'}</p>
+    </div>`;
+}
+
+/* ---------- wiring ---------- */
+function bindScreen() {
+  if (state.tab === 'products') {
+    const q = el('pq');
+    if (q) q.oninput = () => { state.q = q.value; const keep = q.selectionStart; render(); const n = el('pq'); n.focus(); n.setSelectionRange(keep, keep); };
+    const nw = el('pnew'); if (nw) nw.onclick = () => productSheet(null);
+    document.querySelectorAll('.item[data-row]').forEach((d) => {
+      d.onclick = () => { const p = state.products.find((x) => String(x.row) === d.dataset.row); if (p) productSheet(p); };
+    });
+  }
+  if (state.tab === 'texts') {
+    const b = el('tx-save');
+    if (b) b.onclick = async () => {
+      const rows = [...document.querySelectorAll('textarea[data-row]')].map((t) => ({ row: Number(t.dataset.row), value: t.value }));
+      b.disabled = true;
+      try {
+        const j = await api({ action: 'texts_save', rows });
+        if (!j.ok) { toast(errText(j.error)); b.disabled = false; return; }
+        state.texts = j.rows || state.texts; toast('تم حفظ النصوص'); render();
+      } catch (e) { toast(String(e.message || e)); b.disabled = false; }
+    };
+  }
+  if (state.tab === 'orders') {
+    document.querySelectorAll('[data-ship]').forEach((b) => {
+      b.onclick = async () => {
+        const id = b.dataset.ship;
+        const price = document.querySelector('[data-price="' + id + '"]').value.trim();
+        const cur = document.querySelector('[data-cur="' + id + '"]').value;
+        if (!price) { toast('اكتب السعر النهائي'); return; }
+        b.disabled = true;
+        try {
+          const j = await api({ action: 'ship', orderId: id, price, currency: cur });
+          if (!j.ok) { toast(errText(j.error)); b.disabled = false; return; }
+          toast('تم شحن الطلب وتسجيله'); load();
+        } catch (e) { toast(String(e.message || e)); b.disabled = false; }
+      };
+    });
+  }
+  if (state.tab === 'users') {
+    const nw = el('u-new'); if (nw) nw.onclick = () => userSheet(null);
+    document.querySelectorAll('[data-user]').forEach((b) => {
+      b.onclick = () => { const u = state.users.find((x) => x.user === b.dataset.user); if (u) userSheet(u); };
+    });
+  }
+  if (state.tab === 'rates') {
+    const b = el('r-save');
+    if (b) b.onclick = async () => {
+      const sdg = Number(el('r-sdg').value), egp = Number(el('r-egp').value);
+      if (!sdg || !egp) { toast('أدخل السعرين'); return; }
+      b.disabled = true;
+      try {
+        const j = await api({ action: 'set_rates', sdg, egp });
+        if (!j.ok) { toast(errText(j.error)); b.disabled = false; return; }
+        state.rates = { sdg: j.rates && j.rates.sdg, egp: j.rates && j.rates.egp, stale: false };
+        toast('تم حفظ سعر اليوم'); render();
+      } catch (e) { toast(String(e.message || e)); b.disabled = false; }
+    };
+  }
+}
+
+async function load() {
+  if (!state.token) return;
+  try {
+    if (state.tab === 'products') { const j = await api({ action: 'list' }); if (j.ok) { state.products = j.rows || []; render(); } else toast(errText(j.error)); }
+    else if (state.tab === 'texts') { const j = await api({ action: 'texts_get' }); if (j.ok) { state.texts = j.rows || []; render(); } else toast(errText(j.error)); }
+    else if (state.tab === 'orders') { const j = await api({ action: 'orders' }); if (j.ok) { state.orders = j.orders || []; render(); } else toast(errText(j.error)); }
+    else if (state.tab === 'users') { const j = await api({ action: 'users' }); if (j.ok) { state.users = j.users || []; render(); } else toast(errText(j.error)); }
+    else if (state.tab === 'rates') { const j = await api({ action: 'rates_get' }); if (j.ok) { state.rates = { sdg: j.rates && j.rates.sdg, egp: j.rates && j.rates.egp, stale: j.stale }; render(); } else toast(errText(j.error)); }
+  } catch (e) { toast(String(e.message || e)); }
+}
+
+if (state.token) { render(); load(); } else { renderLogin(); }
+</script>
+</body>
+</html>
