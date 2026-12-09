@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة التحكم</title>
+<style>
+:root{--g:#0a7c4a;--g2:#0f9d58;--bg:#f4f6f5;--card:#fff;--ink:#12211a;--mut:#6b7c73;--line:#e2e8e4;--red:#c0392b;--gold:#b9770e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Tahoma,"Noto Sans Arabic","Segoe UI",Arial,sans-serif}
+.top{background:var(--g);color:#fff;padding:16px 16px 22px;border-radius:0 0 22px 22px}
+.top h1{margin:0;font-size:19px}
+.top small{opacity:.85}
+.wrap{max-width:860px;margin:0 auto;padding:0 12px 40px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fbfcfb;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--g2)}
+button{font:inherit;border:0;border-radius:11px;padding:11px 14px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:#e9f3ee;color:var(--g)}
+button.red{background:#fdeceb;color:var(--red)}
+button.sm{padding:7px 10px;font-size:13px;border-radius:9px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.tabs{display:flex;gap:6px;overflow:auto;padding:8px 0}
+.tabs button{background:#fff;color:var(--ink);border:1.5px solid var(--line);white-space:nowrap;font-weight:700;padding:8px 12px;font-size:13.5px}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.mut{color:var(--mut)}
+.err{background:#fdeceb;color:var(--red);padding:9px 11px;border-radius:10px;font-size:13px;margin-top:10px}
+.ok{background:#e9f3ee;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700;font-size:12.5px}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:#e9f3ee;color:var(--g)}
+.pill.off{background:#f2f4f3;color:var(--mut)}
+.pill.warn{background:#fdf3e3;color:var(--gold)}
+.hide{display:none}
+h3{margin:4px 0 8px;font-size:15.5px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap" style="padding:0">
+  <h1>لوحة التحكم</h1>
+  <small id="who">منظم البطولات</small>
+</div></div>
+<div class="wrap">
+  <div id="login">
+    <div class="card">
+      <h3>دخول المالك</h3>
+      <div class="note">بريد حسابك وكلمة السر. الدخول مسموح لمالك التطبيق فقط.</div>
+      <label>الإيميل</label><input id="em" type="email" dir="ltr" placeholder="name@example.com">
+      <label>كلمة السر</label><input id="pw" type="password" dir="ltr">
+      <div class="row" style="margin-top:12px"><button class="grow" id="go">دخول</button></div>
+      <div id="lmsg"></div>
+    </div>
+  </div>
+  <div id="app" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div id="pane"></div>
+  </div>
+</div>
+<script>
+var SBU='https://ihcdldqboucpfrqxhzfd.supabase.co',SBK='sb_publishable_t5zvLhU4lRbKmL6mgGJ-aQ_iHhISuqN';
+var S={sess:null,acc:null,cfg:null,tab:'plans',users:[],ents:{},msg:'',busy:false,demo:false};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function st(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function gt(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function api(path,method,body,tok){var hd={'apikey':SBK,'Authorization':'Bearer '+(tok||SBK),'Content-Type':'application/json'};if(method==='PATCH'||method==='POST')hd['Prefer']='return=representation';return fetch(SBU+path,{method:method||'GET',headers:hd,body:body==null?undefined:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok){var m=(j&&(j.message||j.msg))||('خطأ '+r.status);throw new Error(m);}return j;});});}
+function tok(){if(!S.sess)return Promise.reject(new Error('سجّل الدخول'));if(S.sess.exp>Date.now()+60000)return Promise.resolve(S.sess.access);
+ return api('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:S.sess.refresh}).then(function(j){setSess(j);return S.sess.access;});}
+function setSess(j){S.sess={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email};st('panel.sess',JSON.stringify(S.sess));}
+function rpc(n,args){return tok().then(function(t){return api('/rest/v1/rpc/'+n,'POST',args||{},t);});}
+function rest(q){return tok().then(function(t){return api('/rest/v1/'+q,'GET',null,t);});}
+function usdOf(egp){var r=(S.cfg&&S.cfg.rates)||{},per=parseFloat(r.usdt);if(!per||!egp)return '';return (Math.round(egp/per*100)/100)+' USD';}
+function sdgOf(egp){var r=(S.cfg&&S.cfg.rates)||{},per=parseFloat(r.usdt),sdg=parseFloat(r.sdg);if(!per||!sdg||!egp)return '';return money(Math.round(egp/per*sdg))+' ج.س';}
+function money(v){return v==null?'—':String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function dstr(s){if(!s)return '—';try{return new Date(s).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '—';}}
+function days(s){if(!s)return null;return Math.ceil((new Date(s).getTime()-Date.now())/86400000);}
+
+/* ---------- login ---------- */
+document.getElementById('go').onclick=function(){
+  var em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value;
+  if(!em||pw.length<6){document.getElementById('lmsg').innerHTML='<div class="err">اكتب الإيميل وكلمة السر</div>';return;}
+  document.getElementById('lmsg').innerHTML='<div class="note">جاري الدخول...</div>';
+  api('/auth/v1/token?grant_type=password','POST',{email:em,password:pw}).then(function(j){
+    setSess(j);return boot();
+  }).then(function(){document.getElementById('lmsg').innerHTML='';},function(e){
+    document.getElementById('lmsg').innerHTML='<div class="err">'+esc(e.message)+'</div>';
+  });
+};
+function boot(){
+  return rpc('my_access').then(function(a){
+    S.acc=a||{};
+    if(!S.acc.owner)throw new Error('هذا الحساب ليس مالك التطبيق');
+    document.getElementById('login').classList.add('hide');
+    document.getElementById('app').classList.remove('hide');
+    document.getElementById('who').textContent='داخل كمالك التطبيق'+(S.sess&&S.sess.email?' · '+S.sess.email:'');
+    return loadCfg().then(function(){render();});
+  });
+}
+function loadCfg(){
+  return rest('app_settings?select=*&limit=1').then(function(rows){S.cfg=(rows&&rows[0])||{};});
+}
+function saveCfg(patch){
+  var id=S.cfg&&S.cfg.id;
+  if(id==null)return Promise.reject(new Error('لا يوجد صف إعدادات'));
+  return api('/rest/v1/app_settings?id=eq.'+encodeURIComponent(id),'PATCH',patch,undefined).then(function(){},function(e){return tok().then(function(t){return api('/rest/v1/app_settings?id=eq.'+encodeURIComponent(id),'PATCH',patch,t);});}).then(function(){return loadCfg();});
+}
+/* ---------- tabs ---------- */
+var TABS=[['plans','الباقات'],['pay','الدفع'],['users','المستخدمون'],['msgs','الرسائل'],['nums','الأرقام']];
+function render(){
+  document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('');
+  var p=document.getElementById('pane');
+  if(S.tab==='plans')p.innerHTML=panePlans();
+  else if(S.tab==='pay')p.innerHTML=panePay();
+  else if(S.tab==='users')p.innerHTML=paneUsers();
+  else if(S.tab==='msgs')p.innerHTML=paneMsgs();
+  else p.innerHTML=paneNums();
+  if(S.tab==='users'&&!S.users.length)loadUsers().then(render);
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-t]');if(t){S.tab=t.getAttribute('data-t');S.msg='';render();return;}
+  var a=e.target.closest('[data-a]');if(!a)return;var act=a.getAttribute('data-a'),i=a.getAttribute('data-i');
+  if(act==='planadd'){S.cfg.plans=(S.cfg.plans||[]).concat([{d:30,label:'',egp:0}]);render();}
+  else if(act==='plandrop'){S.cfg.plans=(S.cfg.plans||[]).filter(function(_,k){return String(k)!==String(i);});render();}
+  else if(act==='plansave'){saveCfg({plans:S.cfg.plans,rates:S.cfg.rates}).then(function(){S.msg='تم الحفظ';render();},function(er){S.msg=er.message;render();});}
+  else if(act==='paysave'){saveCfg({pay_methods:S.cfg.pay_methods,rates:S.cfg.rates,support_tg:S.cfg.support_tg}).then(function(){S.msg='تم الحفظ';render();},function(er){S.msg=er.message;render();});}
+  else if(act==='grant'){var uid=a.getAttribute('data-uid'),mo=parseInt(prompt('عدد الأشهر','1')||'0',10);if(mo>0)rpc('grant_paid_months',{p_user:uid,p_months:mo}).then(function(){return loadUsers();}).then(render,function(er){S.msg=er.message;render();});}
+  else if(act==='revoke'){var u2=a.getAttribute('data-uid');if(confirm('إلغاء الاشتراك لهذا المستخدم؟'))rpc('revoke_paid',{p_user:u2}).then(function(){return loadUsers();}).then(render,function(er){S.msg=er.message;render();});}
+  else if(act==='send'){var tx=document.getElementById('msgtext').value.trim(),tid=document.getElementById('msgtour').value;
+    if(!tid||!tx){S.msg='اختر البطولة واكتب الرسالة';render();return;}
+    rpc('send_notice',{p_tournament:tid,p_text:tx}).then(function(){S.msg='تم إرسال الرسالة';render();},function(er){S.msg=er.message;render();});}
+  else if(act==='out'){S.sess=null;st('panel.sess','null');location.reload();}
+});
+document.addEventListener('input',function(e){
+  var el=e.target;if(!el.id)return;
+  if(el.id.indexOf('pl-')===0){var k=parseInt(el.id.split('-')[1],10),f=el.id.split('-')[2];S.cfg.plans[k][f]=(f==='egp'||f==='d')?parseFloat(el.value||'0'):el.value;}
+  else if(el.id==='r-sdg'){S.cfg.rates=S.cfg.rates||{};S.cfg.rates.sdg=parseFloat(el.value||'0');}
+  else if(el.id==='r-usdt'){S.cfg.rates=S.cfg.rates||{};S.cfg.rates.usdt=parseFloat(el.value||'0');}
+  else if(el.id==='support'){S.cfg.support_tg=el.value.trim();}
+  else if(el.id.indexOf('dest-')===0){var path=JSON.parse(el.getAttribute('data-path'));setPath(S.cfg.pay_methods,path,el.value);}
+});
+function getPath(o,p){var c=o;for(var i=0;i<p.length;i++)c=c[p[i]];return c;}
+function setPath(o,p,v){var c=o;for(var i=0;i<p.length-1;i++)c=c[p[i]];c[p[p.length-1]]=v;}
+function dests(o,path,out){out=out||[];path=path||[];if(!o||typeof o!=='object')return out;
+  Object.keys(o).forEach(function(k){var v=o[k],pp=path.concat([k]);
+    if(v&&typeof v==='object')dests(v,pp,out);
+    else if(k==='dest')out.push({path:pp,val:v,label:(o.n||o.label||o.k||'')+' '+(o.l?'('+o.l+')':'')});});
+  return out;}
+
+/* ---------- panes ---------- */
+function msgBox(){return S.msg?'<div class="'+(S.msg.indexOf('تم')===0?'ok':'err')+'" style="margin:8px 0;padding:9px 11px;border-radius:10px;font-size:13px">'+esc(S.msg)+'</div>':'';}
+function panePlans(){
+  var ps=(S.cfg&&S.cfg.plans)||[],r=(S.cfg&&S.cfg.rates)||{};
+  var h='<div class="card"><h3>الباقات والأسعار</h3><div class="note">السعر بالجنيه المصري، والتحويل للعملات حسب سعر الصرف تحت.</div>'+msgBox();
+  h+='<div class="note" style="margin:6px 0">السعر الأساسي بالجنيه المصري، وبجانبه ما يقابله بالدولار و USDT وبالجنيه السوداني حسب سعر الصرف تحت.</div>';
+  ps.forEach(function(p,i){h+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fbfcfb"><div class="row"><div class="grow" style="min-width:90px"><label style="margin-top:0">الأيام</label><input id="pl-'+i+'-d" value="'+esc(p.d)+'" inputmode="numeric"></div><div class="grow" style="min-width:120px"><label style="margin-top:0">الاسم</label><input id="pl-'+i+'-label" value="'+esc(p.label)+'"></div></div><div class="row" style="margin-top:6px"><div class="grow" style="min-width:100px"><label style="margin-top:0">الأساسي (ج.م)</label><input id="pl-'+i+'-egp" value="'+esc(p.egp)+'" inputmode="decimal"></div><div class="grow"><label style="margin-top:0">≈ USD</label><div class="mut" dir="ltr">'+(usdOf(p.egp)||'—')+'</div></div><div class="grow"><label style="margin-top:0">≈ ج.س</label><div class="mut">'+(sdgOf(p.egp)||'—')+'</div></div></div><button class="red sm" style="margin-top:8px" data-a="plandrop" data-i="'+i+'">حذف الباقة</button></div>';});
+  h+='<div class="row" style="margin-top:10px"><button class="sec sm" data-a="planadd">+ باقة</button></div>';
+  h+='<label>سعر الدولار بالجنيه المصري (لحساب ما يقابل السعر بالدولار)</label><input id="r-usdt" value="'+esc(r.usdt||'')+'" inputmode="decimal">';
+  h+='<label>سعر الدولار بالجنيه السوداني</label><input id="r-sdg" value="'+esc(r.sdg||'')+'" inputmode="decimal">';
+  h+='<div class="row" style="margin-top:14px"><button class="grow" data-a="plansave">حفظ التغييرات</button></div></div>';
+  return h;
+}
+function panePay(){
+  var ds=dests(S.cfg&&S.cfg.pay_methods);
+  var h='<div class="card"><h3>طرق الدفع وبيانات التحويل</h3><div class="note">اكتب بيانات الاستلام لكل طريقة (رقم الحساب، اسم المحفظة، عنوان USDT).</div>'+msgBox();
+  if(!ds.length)h+='<div class="note">لا توجد طرق دفع في الإعدادات.</div>';
+  ds.forEach(function(d,i){h+='<label>'+esc(d.label)+'</label><input id="dest-'+i+'" data-path="'+esc(JSON.stringify(d.path))+'" value="'+esc(d.val||'')+'">';});
+  h+='<label>حساب تيليجرام للدعم</label><input id="support" dir="ltr" value="'+esc((S.cfg&&S.cfg.support_tg)||'')+'">';
+  h+='<div class="row" style="margin-top:14px"><button class="grow" data-a="paysave">حفظ التغييرات</button></div></div>';
+  return h;
+}
+function loadUsers(){
+  return Promise.all([rest('profiles?select=id,name,short_id,created_at&order=created_at.desc&limit=60'),rest('entitlements?select=user_id,plan,expires_at&limit=500')]).then(function(r){
+    S.users=r[0]||[];S.ents={};(r[1]||[]).forEach(function(e){S.ents[e.user_id]=e;});
+  });
+}
+function paneUsers(){
+  var h='<div class="card"><h3>المستخدمون</h3><div class="note">آخر 60 حسابا. المنح يضيف أشهرا للاشتراك، والإلغاء يوقف الاشتراك.</div>'+msgBox();
+  if(!S.users.length)h+='<div class="note">جاري التحميل...</div>';
+  else{h+='<table><thead><tr><th>الاسم</th><th>المعرّف</th><th>الحالة</th><th></th></tr></thead><tbody>';
+   S.users.forEach(function(u){var e=S.ents[u.id],d=e?days(e.expires_at):null;
+    var pill=!e?'<span class="pill off">مجاني</span>':(d!=null&&d<0?'<span class="pill off">منتهي</span>':(d!=null&&d<=3?'<span class="pill warn">ينتهي بعد '+d+' يوم</span>':'<span class="pill">مدفوع حتى '+dstr(e.expires_at)+'</span>'));
+    h+='<tr><td>'+esc(u.name||'—')+'</td><td dir="ltr">'+esc(u.short_id||'')+'</td><td>'+pill+'</td><td><button class="sm" data-a="grant" data-uid="'+esc(u.id)+'">منح</button> <button class="red sm" data-a="revoke" data-uid="'+esc(u.id)+'">إلغاء</button></td></tr>';});
+   h+='</tbody></table>';}
+  return h+'</div>';
+}
+function paneMsgs(){
+  var h='<div class="card"><h3>رسالة لمتابعي بطولة</h3><div class="note">تظهر في شريط إشعارات التطبيق، والحد 3 رسائل في اليوم لكل بطولة.</div>'+msgBox();
+  h+='<label>رقم البطولة (UUID)</label><input id="msgtour" dir="ltr" placeholder="00000000-0000-0000-0000-000000000000">';
+  h+='<label>نص الرسالة</label><textarea id="msgtext" rows="3" maxlength="140" placeholder="اكتب الرسالة (حتى 140 حرفا)"></textarea>';
+  h+='<div class="row" style="margin-top:12px"><button class="grow" data-a="send">إرسال</button></div></div>';
+  return h;
+}
+function paneNums(){
+  return '<div class="card"><h3>الأرقام</h3><div class="note">تُقرأ من الخادم عند فتح اللوحة.</div><div class="note">عدد المستخدمين: '+S.users.length+'</div></div>';
+}
+/* ---------- start ---------- */
+(function(){var s=gt('panel.sess');if(s&&s!=='null'){try{S.sess=JSON.parse(s);}catch(e){S.sess=null;}}if(S.sess)boot().catch(function(e){document.getElementById('lmsg').innerHTML='<div class="err">'+esc(e.message)+'</div>';});})();
+</script>
+</body>
+</html>
