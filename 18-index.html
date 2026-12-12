@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1822 Store</title>
+<meta name="description" content="حمّل تطبيقاتنا للأندرويد من مكان واحد.">
+<meta property="og:title" content="1822 Store">
+<meta property="og:description" content="حمّل تطبيقاتنا للأندرويد من مكان واحد.">
+<link rel="icon" href="safegate/icon.png">
+<style>
+:root{--bg:#0f1b2d;--card:#16263d;--tx:#f2f6fb;--mut:#9fb2c8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0f1b2d,#0a1422);color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.w{max-width:480px;width:100%}
+h1{margin:0 0 6px;font-size:28px;text-align:center}
+p.s{margin:0 0 24px;color:var(--mut);line-height:1.8;font-size:16px;text-align:center}
+.app{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.ic{flex:0 0 64px;width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover;display:block}
+.t1{background:linear-gradient(135deg,#2ecc71,#1e8f4e)}
+.t2{background:#fff}
+.in{flex:1;min-width:0}
+.in b{display:block;font-size:18px;margin-bottom:4px}
+.in span{display:block;color:var(--mut);font-size:14px;line-height:1.6}
+a.btn{flex:0 0 auto;text-decoration:none;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px}
+.g{background:#2ecc71;color:#07220f}
+.b{background:#3b82f6;color:#fff}
+small{display:block;color:var(--mut);text-align:center;margin-top:18px;line-height:1.7;font-size:13px}
+</style>
+</head>
+<body>
+<div class="w">
+ <h1>1822 Store</h1>
+ <p class="s">حمّل التطبيق الذي تريده للأندرويد.</p>
+ <div class="app">
+  <div class="ic t1">&#127942;</div>
+  <div class="in"><b>منظم البطولات</b><span>نظّم دوريك وبطولتك وتابع النتائج والترتيب</span></div>
+  <a class="btn g" href="https://tournament-organizer-app.github.io/tournaments/download/">تحميل</a>
+ </div>
+ <div class="app">
+  <div class="ic t2"><img src="safegate/icon.png" alt=""></div>
+  <div class="in"><b>Safe Gate</b><span>شحن الألعاب والتطبيقات والاشتراكات</span></div>
+  <a class="btn b" href="safegate/">تحميل</a>
+ </div>
+ <div class="app">
+  <div class="ic"><img src="cashbook/icon-192.png" alt=""></div>
+  <div class="in"><b>كاش بوك / Cash Book</b><span>نظّم أموالك الشخصية والتجارية بسهولة</span></div>
+  <a class="btn g" href="https://github.com/tournament-organizer-app/tournament-organizer-app.github.io/releases/download/v1.0.107/cashbook-1.0.107.apk">تحميل</a>
+ </div>
+ <small>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر إذا طلب الجوال ذلك.</small>
+</div>
+<script>
+(function(){
+var SB='https://qpgiekqgdsfeqljbjwfz.supabase.co/rest/v1/download_events';
+var K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwZ2lla3FnZHNmZXFsamJqd2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzQzNzEsImV4cCI6MjExMjExMDM3MX0.uPAoPA6V4NvE0qdrd4JLMQtUK9T3Taw0AtdDtiEMMZY';
+function appFor(a){
+ var d=a.getAttribute('data-dl'); if(d) return d;
+ var h=a.getAttribute('href')||'';
+ if(/tournaments\/download/.test(h)||/tournaments[^\/]*\.apk/i.test(h)) return 'tournaments';
+ if(/safegate/i.test(h)) return 'safegate';
+ if(/cashbook/i.test(h)) return 'cashbook';
+ return null;
+}
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(!a) return;
+ var app=appFor(a); if(!app) return;
+ try{fetch(SB,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({app:app,ua:(navigator.userAgent||'').slice(0,180)})}).catch(function(){});}catch(_){}
+},true);
+})();
+</script>
+</body>
+</html>
