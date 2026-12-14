@@ -13,9 +13,143 @@
 <script>
   try{ if(localStorage.getItem('cashbook_theme')==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* arabic */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* arabic */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
 <style>
     .bk-logo{position:relative;margin-top:12px;display:flex;align-items:center;gap:12px;}
     .bk-logo img{width:72px;height:72px;border-radius:16px;object-fit:cover;border:1px solid var(--border);}
@@ -857,6 +991,7 @@ function toggleTheme(){
   else document.documentElement.removeAttribute('data-theme');
   try{ localStorage.setItem('cashbook_theme', dark ? 'dark' : 'light'); }catch(e){}
   render(false);
+  syncBars();
 }
 
 function isRepsTab(){ const h = location.hash || ''; return h === '#/reps' || h.startsWith('#/rep/'); }
@@ -1245,7 +1380,7 @@ function screenHome(){
     const f = FEATURES[id];
     return `<button class="tile" onclick="tileGo('${id}')"><span class="t-ico">${ICONS[id]}</span><span class="t-label">${f.name}</span></button>`;
   }).join('');
-  const ops = s.ops.slice(0,3).map(opHTML).join('');
+  const ops = s.ops.slice(0,3).map(opHTML).join('') || '<div class="card-sub" style="padding:6px 2px;">لا توجد عمليات بعد. أضف أول عملية من زر الإضافة.</div>';
   return `
     ${header("كاش بوك")}
     <div class="screen">
@@ -1341,13 +1476,15 @@ function screenLog(){
 }
 
 let repRange = null;
+let repPresetKind = 'month';
 function repDefaultRange(){
   const now = new Date();
   const from = isoOf(new Date(now.getFullYear(), now.getMonth(), 1));
   return {from, to: isoOf(now)};
 }
-function repSet(from, to){ repRange = {from, to}; render(); }
+function repSet(from, to){ repRange = {from, to}; repPresetKind = ''; render(); }
 function repPreset(kind){
+  repPresetKind = kind;
   const now = new Date();
   if(kind === 'month') repRange = repDefaultRange();
   else if(kind === 'last'){
@@ -1410,10 +1547,10 @@ function screenReports(){
       <div class="card">
         <div class="card-title"><span>المدى</span><span class="card-sub">${ops.length} عملية</span></div>
         <div class="chips" style="margin-top:10px;">
-          <button class="chip ${!allTime && r.from === repDefaultRange().from ? 'sel' : ''}" onclick="repPreset('month')">هذا الشهر</button>
-          <button class="chip" onclick="repPreset('last')">الشهر الماضي</button>
-          <button class="chip" onclick="repPreset('30')">آخر 30 يوم</button>
-          <button class="chip ${allTime ? 'sel' : ''}" onclick="repPreset('all')">كل الفترة</button>
+          <button class="chip ${repPresetKind === 'month' ? 'sel' : ''}" onclick="repPreset('month')">هذا الشهر</button>
+          <button class="chip ${repPresetKind === 'last' ? 'sel' : ''}" onclick="repPreset('last')">الشهر الماضي</button>
+          <button class="chip ${repPresetKind === '30' ? 'sel' : ''}" onclick="repPreset('30')">آخر 30 يوم</button>
+          <button class="chip ${repPresetKind === 'all' ? 'sel' : ''}" onclick="repPreset('all')">كل الفترة</button>
         </div>
         <div class="row" style="margin-top:12px;">
           <div class="field" style="flex:1;margin:0;"><label>من:</label><input id="rp-from" type="date" value="${esc(r.from)}" onchange="repSet(this.value, (repRange||repDefaultRange()).to)" aria-label="من"></div>
@@ -1695,7 +1832,7 @@ function amMoveFormHTML(a){
       <button class="chip ${f.kind==='in'?'sel':''}" onclick="amMoveForm.kind='in';render()">مستلم</button>
       <button class="chip ${f.kind==='out'?'sel':''}" onclick="amMoveForm.kind='out';render()">مدفوع</button>
     </div>
-    <input type="number" inputmode="numeric" placeholder="المبلغ" value="${esc(f.amount)}" oninput="amMoveForm.amount=this.value">
+    <input data-money="1" type="text" inputmode="decimal" placeholder="المبلغ" value="${esc(f.amount)}" oninput="amMoveForm.amount=this.value">
     <label class="f-lbl">التاريخ</label>
     <input type="date" value="${esc(f.date)}" oninput="amMoveForm.date=this.value" aria-label="التاريخ">
     <input placeholder="ملاحظة (اختياري)" value="${esc(f.note||'')}" oninput="amMoveForm.note=this.value">
@@ -1837,7 +1974,7 @@ function amanaFormHTML(){
       <button class="chip ${!amForm.bankId?'sel':''}" onclick="amForm.bankId='';render()">بدون حساب</button>
       ${S().banks.map(b=>`<button class="chip ${amForm.bankId===b.id?'sel':''}" onclick="amForm.bankId='${b.id}';render()">${esc(b.name)}</button>`).join('')}
     </div>` : ''}
-    <input id="af-amount" type="number" inputmode="numeric" placeholder="المبلغ" value="${esc(amForm.amount)}" oninput="amForm.amount=this.value">
+    <input data-money="1" id="af-amount" type="text" inputmode="decimal" placeholder="المبلغ" value="${esc(amForm.amount)}" oninput="amForm.amount=this.value">
     ${(othersSplitOn() && amForm.bankId && amForm.mode !== 'edit') ? `<label class="f-lbl">حالة المبلغ</label>
     <div class="chips" style="margin:0 0 10px;flex-wrap:wrap;">
       <button class="chip ${!amForm.bankExisting?'sel':''}" onclick="amForm.bankExisting=false;render()">وصل الآن</button>
@@ -1991,7 +2128,7 @@ function screenAdd(){
   return `
     ${header('مصروف جديد')}
     <div class="screen">
-      <div class="field"><label>المبلغ:</label><input id="f-amount" type="number" inputmode="numeric" value="${esc(draft.amount)}" oninput="draft.amount=this.value;expenseOverOk=false;refreshHint()" aria-label="المبلغ"></div>
+      <div class="field"><label>المبلغ:</label><input data-money="1" id="f-amount" type="text" inputmode="decimal" value="${esc(draft.amount)}" oninput="draft.amount=this.value;expenseOverOk=false;refreshHint()" aria-label="المبلغ"></div>
       <div class="field"><label>الفئة:</label><input id="f-cat" value="${esc(draft.cat)}" oninput="draft.cat=this.value" aria-label="الفئة"></div>
       <div class="field"><label>التاريخ:</label><input id="f-date" type="date" value="${esc(draft.date || isoOf(new Date()))}" oninput="draft.date=this.value" aria-label="التاريخ"></div>
       <div class="field"><label>ملاحظة:</label><input id="f-note" value="${esc(draft.note)}" oninput="draft.note=this.value" aria-label="ملاحظة"></div>
@@ -2177,7 +2314,7 @@ function screenBank(id){
       <div class="card-sub" style="margin-top:6px;">${TRX('هذا الحساب هو «من»، وتختار «إلى» وتكتب المبلغ.')}</div>
       <div class="card-sub" style="margin-top:12px;font-weight:700;">إلى حساب</div>
       ${targetsHtml}
-      <div class="field" style="margin-top:12px;"><label>المبلغ</label><input inputmode="numeric" value="${esc(d.amount)}" oninput="bankAmountSet('${b.id}', this.value)" aria-label="${TRX('مبلغ التحويل')}"></div>
+      <div class="field" style="margin-top:12px;"><label>المبلغ</label><input data-money="1" inputmode="decimal" value="${esc(d.amount)}" oninput="bankAmountSet('${b.id}', this.value)" aria-label="${TRX('مبلغ التحويل')}"></div>
       ${bankTrErr ? `<div class="tr-err">${esc(bankTrErr)}</div>` : ''}
       <button class="btn" style="margin-top:12px;" onclick="doBankTransfer('${b.id}')">تحويل</button>
     </div>
@@ -2231,7 +2368,7 @@ function showBankForm(){
         <input id="bf-name" placeholder="اسم البنك أو الحساب" autocomplete="off" oninput="bankSuggInput()">
         <div id="bf-sugg"></div>
       </div>
-      <input id="bf-balance" type="number" inputmode="numeric" placeholder="الرصيد الحالي">
+      <input data-money="1" id="bf-balance" type="text" inputmode="decimal" placeholder="الرصيد الحالي">
       <label class="f-lbl">عملة الحساب</label>
       <select id="bf-cur">${currencyOptions().map(function(c){ return `<option value="${esc(c.code)}" ${bankCur({cur:cur()}) === c.code ? 'selected' : ''}>${esc(c.name)} (${esc(c.code)})</option>`; }).join('')}</select>
       <button class="mini ghost" style="margin-top:8px;" onclick="document.getElementById('new-cur-box').style.display='block'">+ عملة جديدة</button>
@@ -2540,7 +2677,7 @@ function budgetFormHTML(){
       <input id="bd-cat" placeholder="الفئة (مثال: بقالة)" autocomplete="off" value="${esc(budForm.cat)}" oninput="budForm.cat=this.value;catSuggInput()">
       <div id="bd-sugg"></div>
     </div>
-    <input id="bd-limit" type="number" inputmode="numeric" placeholder="الحد الشهري" value="${esc(budForm.limit)}" oninput="budForm.limit=this.value">
+    <input data-money="1" id="bd-limit" type="text" inputmode="decimal" placeholder="الحد الشهري" value="${esc(budForm.limit)}" oninput="budForm.limit=this.value">
     ${imgFieldHTML('budget')}
     ${voiceFieldHTML('budget')}
     <div class="row">
@@ -2639,7 +2776,7 @@ function screenOpDetail(id){
   return `
     ${header('تفاصيل العملية')}
     <div class="screen">
-      <div class="field"><label>المبلغ:</label><input id="od-amount" type="number" inputmode="numeric" value="${esc(d.amount)}" oninput="opDraft.amount=this.value" aria-label="المبلغ"></div>
+      <div class="field"><label>المبلغ:</label><input data-money="1" id="od-amount" type="text" inputmode="decimal" value="${esc(d.amount)}" oninput="opDraft.amount=this.value" aria-label="المبلغ"></div>
       <div class="card">
         <div class="card-title"><span>النوع</span></div>
         <div class="chips">${typeChips}</div>
@@ -2991,7 +3128,7 @@ function dueFormHTML(){
   if(!dueForm) return '';
   return `<div class="inline-form" style="margin:12px 0 4px;">
     <input id="df-title" placeholder="العنوان (مثال: قسط السيارة)" value="${esc(dueForm.title)}" oninput="dueForm.title=this.value">
-    <input id="df-amount" type="number" inputmode="numeric" placeholder="المبلغ (اختياري)" value="${esc(dueForm.amount)}" oninput="dueForm.amount=this.value">
+    <input data-money="1" id="df-amount" type="text" inputmode="decimal" placeholder="المبلغ (اختياري)" value="${esc(dueForm.amount)}" oninput="dueForm.amount=this.value">
     <label class="f-lbl">التاريخ</label>
     <input id="df-date" type="date" value="${esc(dueForm.date)}" oninput="dueForm.date=this.value" aria-label="التاريخ">
     <label class="f-lbl">التذكير</label>
@@ -3093,6 +3230,30 @@ function setNotifCfg(patch){
   syncNativeReminders();
   render();
 }
+function nativeBridge(){ try{ return window.CashbookApp || null; }catch(e){ return null; } }
+function exactAlarmOk(){
+  const b = nativeBridge();
+  if(!b || typeof b.canExactAlarms !== 'function') return true;
+  try{ return !!b.canExactAlarms(); }catch(e){ return true; }
+}
+function askExactAlarm(){
+  const b = nativeBridge();
+  try{ if(b && typeof b.openExactAlarmSettings === 'function') b.openExactAlarmSettings(); }catch(e){}
+}
+function exactAlarmWarnHTML(){
+  const b = nativeBridge();
+  if(!b || typeof b.canExactAlarms !== 'function') return '';
+  if(exactAlarmOk()) return '';
+  return `<div class="note" style="margin-top:10px;background:var(--red-soft);color:var(--red);font-weight:700;">تنبيهات المواعيد قد تتأخر. اسمح بـ«التنبيهات الدقيقة» ليصلك التذكير في وقته.</div>
+    <button class="btn" style="margin-top:8px;background:var(--green-soft);color:var(--text);box-shadow:none;" onclick="askExactAlarm()">السماح بالتنبيهات الدقيقة</button>`;
+}
+function syncBars(){
+  const b = nativeBridge();
+  if(b && typeof b.setBars === 'function'){
+    try{ b.setBars(isDark() ? 'dark' : 'light'); }catch(e){}
+  }
+}
+window.onExactAlarmChanged = function(){ try{ if(location.hash === '#/settings') render(); }catch(e){} };
 function nativeNotif(){
   const b = window.CashbookApp;
   if(b && typeof b.notifStatus === 'function') return b;
@@ -3290,6 +3451,7 @@ function notifCardHTML(){
       <button class="chip ${cfg.on?'sel':''}" onclick="setNotifCfg({on:true})">مفعّلة</button>
       <button class="chip ${!cfg.on?'sel':''}" onclick="setNotifCfg({on:false})">مغلقة</button>
     </div>
+    ${exactAlarmWarnHTML()}
     <label class="f-lbl">وقت التذكير</label>
     <select onchange="setNotifCfg({hour:numv(this.value)})">
       ${NOTIF_HOURS.map(h => `<option value="${h}" ${cfg.hour===h?'selected':''}>${notifHourLabel(h)}</option>`).join('')}
@@ -4169,7 +4331,7 @@ function screenRepItems(){
       <div class="field" style="margin-top:10px;"><label>اسم الصنف</label><input placeholder="مثال: أرز 5 كيلو" value="${esc(repItemDraft.name)}" oninput="repItemDraft.name=this.value"></div>
       <div class="row" style="margin-top:10px;">
         <div class="field" style="flex:1;"><label>الكمية المستلمة</label><input inputmode="numeric" placeholder="0" value="${esc(repItemDraft.qty)}" oninput="repItemDraft.qty=this.value"></div>
-        <div class="field" style="flex:1;"><label>سعر التكلفة</label><input inputmode="numeric" placeholder="0" value="${esc(repItemDraft.cost)}" oninput="repItemDraft.cost=this.value"></div>
+        <div class="field" style="flex:1;"><label>سعر التكلفة</label><input data-money="1" inputmode="decimal" placeholder="0" value="${esc(repItemDraft.cost)}" oninput="repItemDraft.cost=this.value"></div>
       </div>
       ${imgFieldHTML('item')}
       ${voiceFieldHTML('item')}
@@ -4221,7 +4383,7 @@ function screenRepShop(id){
     return `<div class="card">
       <div class="card-title"><span>${esc(it.name)}</span><span class="card-sub">${cost ? ('تكلفة ' + fmt(cost)) : 'بدون تكلفة'}</span></div>
       <div class="row rw-row" style="margin-top:10px;">
-        <input inputmode="numeric" placeholder="سعر البيع" value="${it.price||''}" style="${losing ? 'border-color:var(--red);color:var(--red);font-weight:700;' : ''}" onchange="setShopPrice('${sh.id}','${it.id}',this.value)">
+        <input data-money="1" inputmode="decimal" placeholder="سعر البيع" value="${it.price||''}" style="${losing ? 'border-color:var(--red);color:var(--red);font-weight:700;' : ''}" onchange="setShopPrice('${sh.id}','${it.id}',this.value)">
         <button class="mini" onclick="delShopItem('${sh.id}','${it.id}')">${shopItemDelId===(sh.id+'|'+it.id)?TRX('تأكيد الحذف'):'حذف'}</button>
       </div>
       ${losing ? `<div class="card-sub" style="margin-top:6px;color:var(--red);font-weight:700;">السعر أقل من التكلفة — تبيع بخسارة</div>` : ''}
@@ -4248,7 +4410,7 @@ function screenRepShop(id){
       <div class="card-title"><span>أصناف الدكان وأسعارها</span><span class="card-sub">${sh.items.length} صنف</span></div>
       <div class="row rw-row" style="margin-top:10px;">
         <input placeholder="اسم الصنف" value="${esc(d.name)}" oninput="repShopAdd['${sh.id}']=repShopAdd['${sh.id}']||{name:'',price:''};repShopAdd['${sh.id}'].name=this.value">
-        <input inputmode="numeric" placeholder="السعر" value="${esc(d.price)}" oninput="repShopAdd['${sh.id}']=repShopAdd['${sh.id}']||{name:'',price:''};repShopAdd['${sh.id}'].price=this.value" onchange="commitShopAdd('${sh.id}')">
+        <input data-money="1" inputmode="decimal" placeholder="السعر" value="${esc(d.price)}" oninput="repShopAdd['${sh.id}']=repShopAdd['${sh.id}']||{name:'',price:''};repShopAdd['${sh.id}'].price=this.value" onchange="commitShopAdd('${sh.id}')">
       </div>
       <div class="note" style="margin-top:8px;">اكتب الصنف وسعره، وبمجرد مغادرة خانة السعر يُحفظ ويظهر سطر جديد فارغ.</div>
     </div>
@@ -4344,7 +4506,7 @@ function screenRepMe(){
     const v = repItemValue(it), pd = repItemPaid(it), lf = repItemLeft(it);
     const pays = (it.pays || []).map(function(p){ return `<div class="occ-entry"><span class="oe-lbl">سداد للشركة</span><span class="oe-date">${fmtDate(p.date)}</span><span class="oe-amt" style="color:var(--green);">${fmt(p.amount)}</span><button class="linklike" onclick="undoRepItemPay('${it.id}','${p.id}')">${TRX('تراجع')}</button></div>`; }).join('');
     const form = (repPayDraft && repPayDraft.itemId === it.id) ? `<div class="inline-form" style="margin:10px 0;">
-        <input inputmode="decimal" placeholder="${TRX('المبلغ')}" value="${esc(repPayDraft.amount)}" onchange="repPayDraft.amount=this.value">
+        <input data-money="1" inputmode="decimal" placeholder="${TRX('المبلغ')}" value="${esc(repPayDraft.amount)}" onchange="repPayDraft.amount=this.value">
         <input type="date" value="${esc(repPayDraft.date)}" onchange="repPayDraft.date=this.value" aria-label="تاريخ السداد">
         <div class="row"><button class="mini" onclick="saveRepItemPay()">حفظ</button><button class="mini ghost" onclick="cancelRepItemPay()">إلغاء</button></div>
       </div>` : '';
@@ -4596,7 +4758,7 @@ function invRowHTML(label, price, qty){
   return `<div class="inv-row">
     <input class="iv-label" placeholder="اسم الصنف" value="${esc(label || '')}" onchange="invGrow(this)">
     <input class="iv-qty" inputmode="numeric" placeholder="الكمية" value="${esc(qty || '1')}" onchange="invGrow(this)">
-    <input class="iv-price" inputmode="numeric" placeholder="الإجمالي" value="${esc(price || '')}" onchange="invGrow(this)">
+    <input data-money="1" class="iv-price" inputmode="decimal" placeholder="الإجمالي" value="${esc(price || '')}" onchange="invGrow(this)">
     <button class="iv-x" onclick="invDelRow(this)" aria-label="حذف السطر"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
   </div>`;
 }
@@ -4820,7 +4982,7 @@ function screenRepDetail(id){
       </div>
       ${(r.invoices||[]).length ? `<div class="card-title" style="margin:0 2px 8px;"><span>الفواتير</span><span class="card-sub">${(r.invoices||[]).length}</span></div>` + (r.invoices||[]).slice().reverse().map(inv => invoiceCardHTML(r, inv)).join('') : ''}
       ${invPayForm && invPayForm.repId === r.id ? `<div class="inline-form" style="margin:0 0 12px;">
-        <input id="ip-amount" inputmode="numeric" placeholder="${coTxt('المبلغ المسدد للشركة','المبلغ المسدد للمندوب')}" value="${esc(invPayForm.amount||'')}" oninput="invPayForm.amount=this.value">
+        <input data-money="1" id="ip-amount" inputmode="decimal" placeholder="${coTxt('المبلغ المسدد للشركة','المبلغ المسدد للمندوب')}" value="${esc(invPayForm.amount||'')}" oninput="invPayForm.amount=this.value">
         ${imgFieldHTML('invpay')}
         ${voiceFieldHTML('invpay')}
         <div class="row"><button class="mini" onclick="saveInvPay()">حفظ</button><button class="mini ghost" onclick="invPayForm=null;imgDraft.invpay=null;voiceDraft.invpay=null;render()">إلغاء</button></div>
@@ -4830,13 +4992,13 @@ function screenRepDetail(id){
         <input id="it-label" placeholder="الصنف (مثال: صابون 5 كيلو)" value="${esc(itemForm.label||'')}" oninput="itemForm.label=this.value">
         <input id="it-company" placeholder="${coTxt('الشركة','المندوب')}" value="${esc(itemForm.company||'')}" oninput="itemForm.company=this.value">
         <input id="it-qty" type="number" inputmode="numeric" placeholder="الكمية المستلمة" value="${esc(itemForm.qty||'')}" oninput="itemForm.qty=this.value">
-        ${asRep ? '' : `<input id="it-price" type="number" inputmode="numeric" placeholder="${coTxt('سعر القطعة من الشركة','سعر القطعة من المندوب')}" value="${esc(itemForm.unitPrice||'')}" oninput="itemForm.unitPrice=this.value">`}
+        ${asRep ? '' : `<input data-money="1" id="it-price" type="text" inputmode="decimal" placeholder="${coTxt('سعر القطعة من الشركة','سعر القطعة من المندوب')}" value="${esc(itemForm.unitPrice||'')}" oninput="itemForm.unitPrice=this.value">`}
         ${imgFieldHTML('item')}
         ${voiceFieldHTML('item')}
         <div class="row"><button class="mini" onclick="saveItem()">حفظ</button><button class="mini ghost" onclick="itemForm=null;render()">إلغاء</button></div>
       </div>` : ''}
       ${payForm && payForm.repId === r.id ? `<div class="inline-form" style="margin:12px 0;">
-        <input id="py-amount" type="number" inputmode="numeric" placeholder="${coTxt('المبلغ المسدد للشركة','المبلغ المسدد للمندوب')}" value="${esc(payForm.amount||'')}" oninput="payForm.amount=this.value">
+        <input data-money="1" id="py-amount" type="text" inputmode="decimal" placeholder="${coTxt('المبلغ المسدد للشركة','المبلغ المسدد للمندوب')}" value="${esc(payForm.amount||'')}" oninput="payForm.amount=this.value">
         ${imgFieldHTML('rep')}
         ${voiceFieldHTML('rep')}
         <div class="row"><button class="mini" onclick="savePayCompany()">حفظ</button><button class="mini ghost" onclick="payForm=null;imgDraft.rep=null;render()">إلغاء</button></div>
@@ -5479,7 +5641,10 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.113';
+const APP_VERSION = '1.0.116';
+/* PLAY_BUILD is switched on only in the Google Play build: the store forbids
+   updating the app outside Play, so the in-app updater is hidden there. */
+const PLAY_BUILD = false;
 const UPDATE_JSON = 'https://tournament-organizer-app.github.io/cashbook/version.json';
 let upd = {state:'idle', latest:'', note:'', url:''};   // idle | checking | latest | new | err
 
@@ -5508,6 +5673,7 @@ function checkUpdate(manual){
     });
 }
 function installUpdate(){
+  if(PLAY_BUILD){ toast('التحديث يتم من متجر جوجل بلاي'); return; }
   const url = upd.url;
   if(!url){ toast('رابط التحديث غير متوفر'); return; }
   try{
@@ -5516,6 +5682,7 @@ function installUpdate(){
   window.location.href = url;
 }
 function updCardHTML(){
+  if(PLAY_BUILD) return '';
   const st = upd.state;
   const badge = st === 'new' ? 'يوجد تحديث' : (st === 'latest' ? 'محدّث' : '');
   let body = '';
@@ -5618,8 +5785,62 @@ function screenArchive(){
   </div>
   ${bnav('home')}`;
 }
+/* ---------- فاصلة الآلاف في خانات المبالغ ---------- */
+function moneyGroup(digits){
+  let out = '';
+  for(let i = 0; i < digits.length; i++){
+    const fromEnd = digits.length - i;
+    out += digits[i];
+    if(fromEnd > 1 && (fromEnd - 1) % 3 === 0) out += ',';
+  }
+  return out;
+}
+function groupNumberText(str, maxDec){
+  const cap = (maxDec == null) ? 2 : maxDec;
+  const raw = String(str == null ? '' : str);
+  if(raw === '') return '';
+  const neg = raw.trim().charAt(0) === '-';
+  const body = raw.replace(/[,\s٬]/g, '').replace(/^-/, '');
+  const parts = body.split(/[.٫]/);
+  const intDigits = (parts[0] || '').replace(/[^0-9٠-٩]/g, '');
+  const hasDot = parts.length > 1;
+  const decDigits = hasDot ? parts.slice(1).join('').replace(/[^0-9٠-٩]/g, '').slice(0, cap) : '';
+  return (neg ? '-' : '') + moneyGroup(intDigits) + (hasDot ? '.' + decDigits : '');
+}
+function formatMoneyInput(el, maxDec){
+  if(!el || el.tagName !== 'INPUT') return;
+  const raw = String(el.value == null ? '' : el.value);
+  if(raw === '') return;
+  let caret = 0;
+  try{ caret = el.selectionStart == null ? raw.length : el.selectionStart; }catch(e){ caret = raw.length; }
+  const digitsBefore = (raw.slice(0, caret).match(/[0-9٠-٩]/g) || []).length;
+  const formatted = groupNumberText(raw, maxDec);
+  if(formatted === raw) return;
+  el.value = formatted;
+  if(document.activeElement === el){
+    let seen = 0, pos = formatted.length;
+    for(let i = 0; i < formatted.length; i++){
+      if(/[0-9٠-٩]/.test(formatted[i])) seen++;
+      if(seen === digitsBefore){ pos = i + 1; break; }
+    }
+    try{ el.setSelectionRange(pos, pos); }catch(e){}
+  }
+}
+function formatAllMoneyInputs(){
+  try{
+    const list = document.querySelectorAll('input[data-money]');
+    for(let i = 0; i < list.length; i++) formatMoneyInput(list[i], 2);
+    const fx = document.querySelectorAll('input[data-fx-code]');
+    for(let i = 0; i < fx.length; i++) formatMoneyInput(fx[i], 4);
+  }catch(e){}
+}
+document.addEventListener('input', function(e){
+  const el = e.target;
+  if(el && el.tagName === 'INPUT' && el.hasAttribute('data-money')) formatMoneyInput(el);
+}, true);
+
 function screenSettings(){
-  if(upd.state === 'idle') setTimeout(() => checkUpdate(false), 350);
+  if(upd.state === 'idle' && !PLAY_BUILD) setTimeout(() => checkUpdate(false), 350);
   const p = state.profile || {name:'', currency:'', currencyName:''};
   const dark = isDark();
   const curChips = CURRENCIES.map(c => `<button class="chip ${p.currency===c[1]?'sel':''}" onclick="setCurrency('${c[1].replace(/'/g,"\\'")}','${c[0].replace(/'/g,"\\'")}')">${esc(TRX(c[0]))} · ${esc(c[1])}</button>`).join('');
@@ -5674,8 +5895,13 @@ function screenSettings(){
         <div class="card-sub" style="margin-top:6px;">${TRX('بيوع المحلات القديمة، للقراءة فقط.')}</div>
       </div>
       <div class="shop-del-wrap"><button class="shop-del" onclick="openWipeAll()">${TRX('مسح كل البيانات')}</button></div>
+      <div class="card">
+        <div class="card-title"><span>${TRX('المزيد')}</span></div>
+        <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" href="https://tournament-organizer-app.github.io/cashbook/privacy-policy.html">${TRX('سياسة الخصوصية')}</a>
+        <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" href="https://tournament-organizer-app.github.io/cashbook/delete-account.html">${TRX('حذف الحساب')}</a>
+      </div>
     </div>
-    ${bnav('home')}
+    ${bnav('settings')}
     ${wipeHTML()}
   `;
 }
@@ -5783,7 +6009,7 @@ function recFormHTML(){
   const banks = S().banks.map(b => `<button class="chip ${recForm.bankId===b.id?'sel':''}" onclick="recForm.bankId='${b.id}';render()">${esc(b.name)}</button>`).join('');
   return `<div class="inline-form" style="margin:12px 0 4px;">
     <input id="rc-label" placeholder="الاسم (مثال: إيجار المحل)" value="${esc(recForm.label)}" oninput="recForm.label=this.value">
-    <input id="rc-amount" type="number" inputmode="numeric" placeholder="المبلغ" value="${esc(recForm.amount)}" oninput="recForm.amount=this.value">
+    <input data-money="1" id="rc-amount" type="text" inputmode="decimal" placeholder="المبلغ" value="${esc(recForm.amount)}" oninput="recForm.amount=this.value">
     <label class="f-lbl">التكرار</label>
     <div class="chips" style="margin:0 0 10px;">
       ${FREQ_OPTS.map(f => `<button class="chip ${recForm.freq===f.v?'sel':''}" onclick="recForm.freq='${f.v}';render()">${f.l}</button>`).join('')}
@@ -5906,7 +6132,7 @@ function occFormHTML(){
     <label class="f-lbl">تاريخ المناسبة (اختياري)</label>
     <input id="oc-date" type="date" value="${esc(occForm.date||'')}" oninput="occForm.date=this.value" aria-label="تاريخ المناسبة (اختياري)">
     <label class="f-lbl">الميزانية (اختياري)</label>
-    <input id="oc-limit" type="number" inputmode="numeric" placeholder="مثال: 20000" value="${esc(occForm.limit||'')}" oninput="occForm.limit=this.value">
+    <input data-money="1" id="oc-limit" type="text" inputmode="decimal" placeholder="مثال: 20000" value="${esc(occForm.limit||'')}" oninput="occForm.limit=this.value">
     <div class="row">
       <button class="mini" onclick="saveOcc()">حفظ</button>
       <button class="mini ghost" onclick="occForm=null;render()">إلغاء</button>
@@ -6048,7 +6274,7 @@ function screenOccasions(){
       </div>`).join('');
     const entryForm = occEntryFor === o.id ? `<div class="inline-form" style="margin:8px 0;">
         <input id="oe-label" placeholder="المصروف (مثال: حجز القاعة)">
-        <input id="oe-amount" type="number" inputmode="numeric" placeholder="المبلغ">
+        <input data-money="1" id="oe-amount" type="text" inputmode="decimal" placeholder="المبلغ">
         <div class="card-sub" style="margin-top:10px;">يُخصم من</div>
         <div class="chips" style="margin-top:6px;">${(S().banks || []).map(function(b){ return `<button class="chip ${occAcct === b.id ? 'sel' : ''}" onclick="occAcct='${b.id}';render()">${esc(b.name)}</button>`; }).join('') || '<span class="card-sub">لا توجد حسابات، سيُسجل المصروف بدون حساب.</span>'}</div>
         <input id="oe-date" type="date" value="${isoOf(new Date())}">
@@ -6409,7 +6635,7 @@ function screenEmergency(){
         <div class="bank-row"><span class="b-name">الهدف</span><span class="b-bal">${fmt(t.target)}</span></div>
         <div class="bank-total"><span class="t1">الباقي للهدف</span><span class="t2">${fmt(t.left)}</span></div>
         <div class="row" style="margin-top:10px;">
-          <input id="em-target" inputmode="numeric" placeholder="حدد الهدف" value="${t.target || ''}">
+          <input data-money="1" id="em-target" inputmode="decimal" placeholder="حدد الهدف" value="${t.target || ''}">
           <button class="mini" onclick="setEmergencyTarget()">حفظ الهدف</button>
         </div>
       </div>
@@ -6418,7 +6644,7 @@ function screenEmergency(){
         <button class="mini ghost" style="flex:1;" onclick="openEmForm('out')">− سحب للظروف</button>
       </div>
       ${emForm ? `<div class="inline-form" style="margin:0 0 12px;">
-        <input id="em-amount" inputmode="numeric" placeholder="المبلغ" value="${esc(emForm.amount)}" oninput="emForm.amount=this.value">
+        <input data-money="1" id="em-amount" inputmode="decimal" placeholder="المبلغ" value="${esc(emForm.amount)}" oninput="emForm.amount=this.value">
         <input id="em-date" type="date" value="${emForm.date}" oninput="emForm.date=this.value">
         <input id="em-note" placeholder="ملاحظة (اختياري)" value="${esc(emForm.note)}" oninput="emForm.note=this.value">
         ${imgFieldHTML('emerg')}
@@ -6691,7 +6917,7 @@ function screenSalary(){
         <div class="card-title"TRX("><span>يوم الراتب</span><span class=")"card-sub">${sal.day ? TRX('يوم ') + sal.day : TRX('غير محدد')}</span></div>
         <div class="row" style="margin-top:8px;">
           <input id="sal-day" inputmode="numeric" placeholder="TRX("يوم الراتب (1-28)")" value="${sal.day || ''}">
-          <input id="sal-amount" inputmode="numeric" placeholder="TRX("قيمة الراتب")" value="${sal.amount || ''}">
+          <input data-money="1" id="sal-amount" inputmode="decimal" placeholder="TRX("قيمة الراتب")" value="${sal.amount || ''}">
         </div>
         ${imgFieldHTML('salary')}
         ${voiceFieldHTML('salary')}
@@ -7055,7 +7281,7 @@ function prodCardHTML(p){
   const st = prodStats(p);
   const form = saleFormFor === p.id ? `<div class="inline-form" style="margin-top:10px;">
       <input placeholder="الكمية" inputmode="numeric" value="${esc(saleQty)}" oninput="saleQty=this.value">
-      <input placeholder="السعر" inputmode="numeric" value="${esc(salePrice)}" oninput="salePrice=this.value">
+      <input data-money="1" placeholder="السعر" inputmode="decimal" value="${esc(salePrice)}" oninput="salePrice=this.value">
       ${imgFieldHTML('sale')}
       ${voiceFieldHTML('sale')}
       <div class="row"><button class="mini" onclick="saveProdSale()">حفظ البيع</button><button class="mini ghost" onclick="saleFormFor=null;render()">إلغاء</button></div>
@@ -7109,8 +7335,8 @@ function profitSectionHTML(){
       <div id="prod-list">${prodCardsHTML()}</div>
       ${prodForm ? `<div class="inline-form" style="margin:12px 0;">
         <input id="pr-name" placeholder="اسم المنتج" value="${esc(prodForm.name||'')}" oninput="prodForm.name=this.value">
-        <input id="pr-cost" placeholder="سعر الشراء" inputmode="numeric" value="${esc(prodForm.cost||'')}" oninput="prodForm.cost=this.value">
-        <input id="pr-price" placeholder="سعر البيع" inputmode="numeric" value="${esc(prodForm.price||'')}" oninput="prodForm.price=this.value">
+        <input data-money="1" id="pr-cost" placeholder="سعر الشراء" inputmode="decimal" value="${esc(prodForm.cost||'')}" oninput="prodForm.cost=this.value">
+        <input data-money="1" id="pr-price" placeholder="سعر البيع" inputmode="decimal" value="${esc(prodForm.price||'')}" oninput="prodForm.price=this.value">
         ${imgFieldHTML('prod')}
         ${voiceFieldHTML('prod')}
         <div class="row"><button class="mini" onclick="saveProd()">حفظ</button><button class="mini ghost" onclick="prodForm=null;render()">إلغاء</button></div>
@@ -7428,6 +7654,62 @@ async function cloudSignOut(){
   if(location.hash === '#/account' || !location.hash) go('#/home'); else render();
   toast('تم تسجيل الخروج، ومسح بيانات الحساب من الجهاز');
 }
+/* ---------- حذف الحساب ---------- */
+let delAcc = {step: 0, word: '', busy: false, msg: ''};
+function openDeleteAccount(){ delAcc = {step: 1, word: '', busy: false, msg: ''}; render(); }
+function cancelDeleteAccount(){ delAcc = {step: 0, word: '', busy: false, msg: ''}; render(); }
+function delAccBlockHTML(){
+  if(delAcc.step !== 1) return '';
+  return `<div class="card" style="margin-top:10px;border:1px solid var(--red);">
+    <div class="card-title"><span style="color:var(--red);">حذف الحساب</span></div>
+    <div class="card-sub" style="margin-top:8px;">يُحذف حسابك وكل ما رُفع منه إلى السحابة (السجلات والصور والتسجيلات) نهائيًا. لا يمكن التراجع.</div>
+    <div class="field" style="margin-top:10px;"><label>اكتب كلمة «حذف» للتأكيد:</label><input id="del-acc-word" value="${esc(delAcc.word || '')}" oninput="delAcc.word=this.value" aria-label="تأكيد حذف الحساب"></div>
+    ${delAcc.msg ? `<div class="card-sub" style="margin-top:8px;color:var(--red);font-weight:700;">${esc(delAcc.msg)}</div>` : ''}
+    <button class="btn" style="margin-top:10px;background:var(--red);color:#fff;" onclick="confirmDeleteAccount()">${delAcc.busy ? 'جارٍ الحذف…' : 'حذف نهائي'}</button>
+    <button class="btn" style="margin-top:8px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" onclick="cancelDeleteAccount()">إلغاء</button>
+  </div>`;
+}
+function wipeLocalAfterDelete(){
+  const lang = (state && state.lang) || 'ar';
+  try{
+    const keys = [];
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf('cashbook') === 0) keys.push(k); }
+    keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    try{ sessionStorage.clear(); }catch(e){}
+  }catch(e){}
+  try{ aggCache = {}; }catch(e){}
+  try{
+    state = JSON.parse(JSON.stringify(buildDefaultState()));
+    state.lang = lang;
+    state.savedAt = Date.now();
+    saveState();
+    localStorage.removeItem('cashbook_cloud_dirty');
+  }catch(e){}
+}
+async function confirmDeleteAccount(){
+  if(String(delAcc.word || '').trim() !== 'حذف'){ delAcc.msg = 'الكلمة غير مطابقة'; render(); return; }
+  const sess = sessGet();
+  if(!sess || !sess.user){ delAcc.msg = 'لست مسجلًا للدخول الآن.'; render(); return; }
+  delAcc.busy = true; delAcc.msg = ''; render();
+  let full = false;
+  try{
+    const r = await cloudFetch('/rest/v1/rpc/delete_my_account', {method: 'POST', headers: cloudHdr(), body: '{}'});
+    if(r.ok){
+      const j = await r.json().catch(() => null);
+      full = !!(j && (j.deleted === true || j.ok === true));
+    }
+  }catch(e){}
+  if(!full){
+    try{ await cloudFetch('/rest/v1/states?user_id=eq.' + encodeURIComponent(sess.user.id), {method: 'DELETE', headers: cloudHdr()}); }catch(e){}
+    try{ await cloudFetch('/rest/v1/profiles?user_id=eq.' + encodeURIComponent(sess.user.id), {method: 'DELETE', headers: cloudHdr()}); }catch(e){}
+  }
+  try{ await cloudFetch('/auth/v1/logout', {method: 'POST', headers: cloudHdr(), body: '{}'}); }catch(e){}
+  wipeLocalAfterDelete();
+  delAcc = {step: 0, word: '', busy: false, msg: ''};
+  try{ go('#/home'); }catch(e){}
+  render();
+  toast(full ? 'تم حذف الحساب وبياناته' : 'حُذفت بياناتك وسُجّل الخروج. أكمل حذف الحساب من صفحة حذف الحساب.');
+}
 async function cloudPull(){
   const s = sessGet();
   if(!cloudReady() || !s) return null;
@@ -7596,6 +7878,8 @@ function screenAccount(){
       <div class="card-sub" style="margin-top:6px;">${navigator.onLine ? 'متصل بالإنترنت' : 'غير متصل — سيتم الرفع عند عودة الاتصال'}</div>
       <button class="btn" style="margin-top:12px;" onclick="cloudSyncNow()">${cloudBusy ? 'جارٍ المزامنة…' : 'مزامنة الآن'}</button>
       <button class="btn" style="background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);margin-top:8px;" onclick="cloudSignOut()">تسجيل الخروج</button>
+      <button class="btn" style="background:var(--red-soft);color:var(--red);box-shadow:none;margin-top:8px;" onclick="openDeleteAccount()">حذف الحساب</button>
+      ${delAccBlockHTML()}
     </div>`;
   }
   return `${header('الحساب والمزامنة')}
@@ -7606,6 +7890,11 @@ function screenAccount(){
         <div class="card-title"><span>النسخة الاحتياطية</span><span class="card-sub">فتح</span></div>
         <div class="card-sub" style="margin-top:6px;">نسخة ملف تحفظها عندك، تعمل بدون إنترنت.</div>
         <button class="btn" style="margin-top:10px;background:var(--green-soft);color:var(--text);box-shadow:none;" onclick="go('#/backup')">فتح النسخة الاحتياطية</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>${TRX('الخصوصية والحساب')}</span></div>
+        <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" href="https://tournament-organizer-app.github.io/cashbook/privacy-policy.html">${TRX('سياسة الخصوصية')}</a>
+        <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" href="https://tournament-organizer-app.github.io/cashbook/delete-account.html">${TRX('طلب حذف الحساب')}</a>
       </div>
     </div>
     ${bnav('home')}`;
@@ -7868,7 +8157,7 @@ function screenPanel(){
   const planRows = (c.plans||[]).map(function(p,i){
     return `<div style="padding:10px 0;border-top:1px solid var(--border);">
       <div class="field"><label>اسم الباقة</label><input value="${esc(p.name)}" oninput="cfgPlanField(${i},'name',this.value)" aria-label="اسم الباقة"></div>
-      <div class="field"><label>السعر</label><input value="${esc(String(p.price))}" oninput="cfgPlanField(${i},'price',this.value)" aria-label="السعر"></div>
+      <div class="field"><label>السعر</label><input data-money="1" inputmode="decimal" value="${esc(String(p.price))}" oninput="cfgPlanField(${i},'price',this.value)" aria-label="السعر"></div>
       <div class="field"><label>المدة</label><input placeholder="شهري، سنوي، دائم" value="${esc(p.period)}" oninput="cfgPlanField(${i},'period',this.value)"></div>
       <div class="field"><label>ملاحظة (اختياري)</label><input value="${esc(p.note)}" oninput="cfgPlanField(${i},'note',this.value)" aria-label="ملاحظة (اختياري)"></div>
       <button class="mini ghost" style="margin-top:8px;color:var(--red);" onclick="cfgPlanDel(${i})">حذف الباقة</button>
@@ -8048,8 +8337,8 @@ function screenProject(slug){
         <div class="card">
           <div class="card-title"><span>صنف جديد</span></div>
           <div class="field" style="margin-top:10px;"><label>اسم الصنف</label><input id="pp-name" placeholder="${TRX('مثال: تلفزيون 43 بوصة')}" value=""></div>
-          <div class="field" style="margin-top:10px;"><label>سعر الشراء (التكلفة)</label><input id="pp-cost" inputmode="numeric" placeholder="0" value=""></div>
-          <div class="field" style="margin-top:10px;"><label>سعر البيع</label><input id="pp-price" inputmode="numeric" placeholder="0" value=""></div>
+          <div class="field" style="margin-top:10px;"><label>سعر الشراء (التكلفة)</label><input data-money="1" id="pp-cost" inputmode="decimal" placeholder="0" value=""></div>
+          <div class="field" style="margin-top:10px;"><label>سعر البيع</label><input data-money="1" id="pp-price" inputmode="decimal" placeholder="0" value=""></div>
           ${imgFieldHTML('prodp')}
           ${voiceFieldHTML('prodp')}
           <button class="btn" style="margin-top:12px;" onclick="addProjProduct('${p.id}')">إضافة الصنف</button>
@@ -8081,7 +8370,7 @@ function screenProject(slug){
     <div class="card">
       <div class="card-title"><span>حساب جديد</span></div>
       <div class="field" style="margin-top:10px;"><label>اسم الحساب</label><input id="pa-name" placeholder="مثال: صندوق المشروع" value=""></div>
-      <div class="field" style="margin-top:10px;"><label>الرصيد</label><input id="pa-balance" inputmode="numeric" placeholder="0" value=""></div>
+      <div class="field" style="margin-top:10px;"><label>الرصيد</label><input data-money="1" id="pa-balance" inputmode="decimal" placeholder="0" value=""></div>
       <button class="btn" style="margin-top:12px;" onclick="addProjAccount('${p.id}')">إضافة الحساب</button>
     </div>
   </div>
@@ -8177,7 +8466,7 @@ function screenIncome(){
     </button>`).join('');
   return `${header('دخل جديد')}
   <div class="screen">
-    <div class="field"><label>المبلغ:</label><input id="i-amount" type="number" inputmode="numeric" value="${esc(incDraft.amount)}" oninput="incDraft.amount=this.value" aria-label="المبلغ"></div>
+    <div class="field"><label>المبلغ:</label><input data-money="1" id="i-amount" type="text" inputmode="decimal" value="${esc(incDraft.amount)}" oninput="incDraft.amount=this.value" aria-label="المبلغ"></div>
     <div class="field"><label>المصدر:</label><input id="i-src" placeholder="مثال: مبيعات، راتب، تحصيل" value="${esc(incDraft.src)}" oninput="incDraft.src=this.value"></div>
     <div class="field"><label>التاريخ:</label><input id="i-date" type="date" value="${esc(incDraft.date)}" oninput="incDraft.date=this.value" aria-label="التاريخ"></div>
     <div class="field"><label>ملاحظة:</label><input id="i-note" value="${esc(incDraft.note)}" oninput="incDraft.note=this.value" aria-label="ملاحظة"></div>
@@ -8566,7 +8855,7 @@ function screenRepLimits(){
     return `<div class="card">
       <div class="card-title"><span>${esc(s.name)}</span><span class="card-sub" style="${over ? 'color:var(--red);font-weight:700;' : ''}">${lim > 0 ? (over ? 'تجاوز الحد' : (near ? 'قريب من الحد' : 'داخل الحد')) : 'بدون حد'}</span></div>
       <div class="bank-row" style="margin-top:8px;"><span class="b-name">المتبقي عليه</span><span class="b-bal ${due > 0 ? 'neg' : ''}">${fmt(due)}</span></div>
-      <div class="field" style="margin-top:10px;"><label>حد الدين</label><input inputmode="numeric" value="${lim || ''}" onchange="setCreditLimit('${s.id}',this.value)" aria-label="حد الدين"></div>
+      <div class="field" style="margin-top:10px;"><label>حد الدين</label><input data-money="1" inputmode="decimal" value="${lim || ''}" onchange="setCreditLimit('${s.id}',this.value)" aria-label="حد الدين"></div>
     </div>`;
   }).join('') || `<div class="card"><div class="card-sub">أضف دكاكين أولًا.</div></div>`;
   const overCount = w.shops.filter(function(s){ const lim = numv(k.limits[s.id]); return lim > 0 && shopDue(s) > lim; }).length;
@@ -8723,7 +9012,7 @@ function screenMargin(){
   <div class="screen">
     <div class="card">
       <div class="card-title"><span>احسب السعر</span></div>
-      <div class="field" style="margin-top:10px;"><label>سعر التكلفة</label><input inputmode="numeric" value="${esc(mgCost)}" onchange="mgCost=this.value;render()" aria-label="سعر التكلفة"></div>
+      <div class="field" style="margin-top:10px;"><label>سعر التكلفة</label><input data-money="1" inputmode="decimal" value="${esc(mgCost)}" onchange="mgCost=this.value;render()" aria-label="سعر التكلفة"></div>
       <div class="field" style="margin-top:10px;"><label>الهامش المطلوب %</label><input inputmode="numeric" value="${esc(mgPct)}" onchange="mgPct=this.value;render()" aria-label="الهامش المطلوب %"></div>
       ${price ? `<div class="bank-total"><span class="t1">سعر البيع</span><span class="t2">${fmt(price)}</span></div>
       <div class="bank-row"><span class="b-name">ربح القطعة</span><span class="b-bal">${fmt(profit)}</span></div>
@@ -8853,7 +9142,7 @@ function screenCredit(){
       <div class="field" style="margin-top:10px;"><label>الاسم</label><input value="${esc(custForm.name)}" oninput="custForm.name=this.value" aria-label="الاسم"></div>
       <div class="field" style="margin-top:10px;"><label>رقم التليفون</label><input inputmode="tel" value="${esc(custForm.phone)}" oninput="custForm.phone=this.value" aria-label="رقم التليفون"></div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"><label>حد الائتمان</label><input inputmode="numeric" value="${esc(custForm.limit)}" oninput="custForm.limit=this.value" aria-label="حد الائتمان"></div>
+        <div class="field" style="flex:1;"><label>حد الائتمان</label><input data-money="1" inputmode="decimal" value="${esc(custForm.limit)}" oninput="custForm.limit=this.value" aria-label="حد الائتمان"></div>
         <div class="field" style="flex:1;"><label>المستحق الآن</label><input inputmode="numeric" value="${esc(custForm.outstanding)}" oninput="custForm.outstanding=this.value" aria-label="المستحق الآن"></div>
       </div>
       <div class="row" style="margin-top:10px;"><button class="mini" onclick="saveCustomer()">حفظ</button><button class="mini ghost" onclick="custForm=null;render()">إلغاء</button></div>
@@ -9242,7 +9531,7 @@ function screenInstallments(){
       <div class="card-title"><span>التزام جديد</span></div>
       <div class="field" style="margin-top:10px;"><label>الاسم</label><input value="${esc(instForm.name)}" oninput="instForm.name=this.value" placeholder="مثال: قرض أو تقسيط جهاز"></div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"><label>الإجمالي</label><input inputmode="numeric" value="${esc(instForm.total)}" oninput="instForm.total=this.value" aria-label="الإجمالي"></div>
+        <div class="field" style="flex:1;"><label>الإجمالي</label><input data-money="1" inputmode="decimal" value="${esc(instForm.total)}" oninput="instForm.total=this.value" aria-label="الإجمالي"></div>
         <div class="field" style="flex:1;"><label>عدد الأقساط</label><input inputmode="numeric" value="${esc(instForm.count)}" oninput="instForm.count=this.value" aria-label="عدد الأقساط"></div>
       </div>
       <div class="field" style="margin-top:10px;"><label>تاريخ البداية</label><input type="date" value="${esc(instForm.start)}" oninput="instForm.start=this.value" aria-label="تاريخ البداية"></div>
@@ -9305,7 +9594,7 @@ function screenGoal(){
       <div class="card-title"><span>هدف جديد</span></div>
       <div class="field" style="margin-top:10px;"><label>اسم الهدف</label><input value="${esc(goalForm.name)}" oninput="goalForm.name=this.value" placeholder="مثال: لابتوب جديد"></div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"><label>المبلغ المطلوب</label><input inputmode="numeric" value="${esc(goalForm.target)}" oninput="goalForm.target=this.value" aria-label="المبلغ المطلوب"></div>
+        <div class="field" style="flex:1;"><label>المبلغ المطلوب</label><input data-money="1" inputmode="decimal" value="${esc(goalForm.target)}" oninput="goalForm.target=this.value" aria-label="المبلغ المطلوب"></div>
         <div class="field" style="flex:1;"><label>المُدَّخر الآن</label><input inputmode="numeric" value="${esc(goalForm.saved)}" oninput="goalForm.saved=this.value" aria-label="المُدَّخر الآن"></div>
       </div>
       <div class="field" style="margin-top:10px;"><label>التاريخ المستهدف</label><input type="date" value="${esc(goalForm.date)}" oninput="goalForm.date=this.value" aria-label="التاريخ المستهدف"></div>
@@ -9439,7 +9728,7 @@ function screenTransfer(){
       <div class="card-sub" style="margin-top:10px;">إلى حساب</div>
       <div class="chips" style="margin-top:6px;">${s.banks.map(function(b){ return `<button class="chip ${trForm.to === b.id ? 'sel' : ''}" onclick="trForm.to='${b.id}';render()">${esc(b.name)}</button>`; }).join('')}</div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"TRX("><label>المبلغ</label><input inputmode=")"numeric" value="${esc(trForm.amount)}" oninput="trForm.amount=this.value" aria-label="TRX("المبلغ")"></div>
+        <div class="field" style="flex:1;"TRX("><label>المبلغ</label><input data-money="1" inputmode="decimal" value="${esc(trForm.amount)}" oninput="trForm.amount=this.value" aria-label="المبلغ"></div>
         <div class="field" style="flex:1;"TRX("><label>رسوم</label><input inputmode=")"numeric" value="${esc(trForm.fee)}" oninput="trForm.fee=this.value" aria-label="TRX("رسوم")"></div>
       </div>
       <div class="row" style="margin-top:10px;"><button class="mini" onclick="saveTransfer()"TRX(">تحويل</button><button class=")"mini ghost" onclick="trForm=null;render()">إلغاء</button></div>
@@ -9469,7 +9758,7 @@ function screenSplit(){
   const form = splitForm ? `<div class="card">
       <div class="card-title"><span>قسمة جديدة</span></div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"><label>إجمالي الحساب</label><input inputmode="numeric" value="${esc(splitForm.total)}" oninput="splitForm.total=this.value" aria-label="إجمالي الحساب"></div>
+        <div class="field" style="flex:1;"><label>إجمالي الحساب</label><input data-money="1" inputmode="decimal" value="${esc(splitForm.total)}" oninput="splitForm.total=this.value" aria-label="إجمالي الحساب"></div>
         <div class="field" style="flex:1;"><label>عدد الأشخاص</label><input inputmode="numeric" value="${esc(splitForm.people)}" oninput="splitForm.people=this.value" aria-label="عدد الأشخاص"></div>
       </div>
       <div class="field" style="margin-top:10px;"><label>ملاحظة</label><input value="${esc(splitForm.note)}" oninput="splitForm.note=this.value" placeholder="مثال: عشاء"></div>
@@ -9530,7 +9819,7 @@ function screenLoans(){
   const form = loanForm ? `<div class="card">
       <div class="card-title"><span>سلفة جديدة</span></div>
       <div class="field" style="margin-top:10px;"><label>الاسم</label><input value="${esc(loanForm.name)}" oninput="loanForm.name=this.value" aria-label="الاسم"></div>
-      <div class="field" style="margin-top:10px;"><label>المبلغ</label><input inputmode="numeric" value="${esc(loanForm.amount)}" oninput="loanForm.amount=this.value" aria-label="المبلغ"></div>
+      <div class="field" style="margin-top:10px;"><label>المبلغ</label><input data-money="1" inputmode="decimal" value="${esc(loanForm.amount)}" oninput="loanForm.amount=this.value" aria-label="المبلغ"></div>
       <div class="chips" style="margin-top:10px;">
         <button class="chip ${loanForm.dir === 'لي' ? 'sel' : ''}" onclick="loanForm.dir='لي';render()">لي عليه</button>
         <button class="chip ${loanForm.dir === 'عليّ' ? 'sel' : ''}" onclick="loanForm.dir='عليّ';render()">عليّ له</button>
@@ -9584,7 +9873,7 @@ function screenHomeBook(){
       <div class="card-title"><span>حركة جديدة</span></div>
       <div class="field" style="margin-top:10px;"><label>من دفع</label><input value="${esc(homeBookForm.member)}" oninput="homeBookForm.member=this.value" placeholder="الاسم"></div>
       <div class="field" style="margin-top:10px;"><label>على ماذا</label><input value="${esc(homeBookForm.item)}" oninput="homeBookForm.item=this.value" placeholder="مثال: خضار"></div>
-      <div class="field" style="margin-top:10px;"><label>المبلغ</label><input inputmode="numeric" value="${esc(homeBookForm.amount)}" oninput="homeBookForm.amount=this.value" aria-label="المبلغ"></div>
+      <div class="field" style="margin-top:10px;"><label>المبلغ</label><input data-money="1" inputmode="decimal" value="${esc(homeBookForm.amount)}" oninput="homeBookForm.amount=this.value" aria-label="المبلغ"></div>
       <div class="row" style="margin-top:10px;"><button class="mini" onclick="saveHomeBook()">حفظ</button><button class="mini ghost" onclick="homeBookForm=null;render()">إلغاء</button></div>
     </div>` : `<button class="btn" style="margin-bottom:12px;" onclick="openHomeBookForm()">+ حركة</button>`;
   return `${header('دفتر البيت')}
@@ -9895,6 +10184,10 @@ function fxTypeIn(code, raw){
     if(on) return;
     el.value = amt ? fxFmt(fxConvert(amt, code, c)) : '';
   });
+  try{
+    const typed = document.querySelector('[data-fx-code="' + code + '"]');
+    if(typed) formatMoneyInput(typed, 4);
+  }catch(e){}
   document.querySelectorAll('[data-fx-one]').forEach(function(el){
     const c = el.getAttribute('data-fx-one');
     const one = fxConvert(1, f.base, c);
@@ -10030,7 +10323,7 @@ function fxRow(f, code, amt, baseRow){
   const one = fxConvert(1, f.base, code);
   const active = (f.entry === code);
   const val = active ? null : fxConvert(amt, f.entry, code);
-  const shownVal = active ? String(f.amount) : (amt ? fxFmt(val) : '');
+  const shownVal = active ? groupNumberText(String(f.amount), 4) : (amt ? fxFmt(val) : '');
   const manual = fxIsManual(code);
   const editing = fxEdit === code;
   return `<div class="card" style="padding:8px 12px;margin-bottom:6px;${baseRow ? 'background:var(--green-soft);border:none;margin-bottom:0;' : (active ? 'border:1.5px solid var(--green);' : '')}">
@@ -10311,6 +10604,7 @@ function exportShops(){
   askExport('الدكاكين', lines, 'shops');
 }
 function render(drawerOpen){
+  try{ setTimeout(formatAllMoneyInputs, 0); }catch(e){}
   if(window.__pendingRestoreToast){
     const __n = window.__pendingRestoreToast; window.__pendingRestoreToast = 0;
     setTimeout(function(){ try{ toast(__n > 0 ? ('تم استرجاع ' + __n + ' سجلًا كان محذوفًا') : 'تم تحميل بياناتك من نسخة داخلية محفوظة'); }catch(e){} }, 400);
@@ -11299,7 +11593,7 @@ function trStr(s){
  const st=document.createElement('style');
  st.textContent='html[dir="ltr"] .field input,html[dir="ltr"] .field select,html[dir="ltr"] .toolbar input,html[dir="ltr"] .toolbar select{text-align:left;}';
  document.head.appendChild(st);
- function boot(){ applyDir(); translateTree(document.body); injectLangCard(); obs.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+ function boot(){ applyDir(); translateTree(document.body); injectLangCard(); obs.observe(document.body,{childList:true,subtree:true,characterData:true}); try{ syncBars(); }catch(e){} }
  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
 </script>
