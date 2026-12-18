@@ -9040,21 +9040,21 @@ function uCalcApply(id){
 function screenUnit(){
   const u = uUnit(), s = uSell(), profit = (u && s) ? Math.round((s - u) * 100) / 100 : 0;
   const chips = activeProducts().map(function(p){ return `<button class="chip" onclick="uCalcApply('${p.id}')">${esc(p.name)}</button>`; }).join('');
-  return `${header('حاسبة سعر القطعة')}
-  <div class="screen">
+  const modeSeg = `<div class="seg" style="margin:0 0 10px;">
+      <button class="${uCalc.mode === 'markup' ? 'sel' : ''}" onclick="uCalc.mode='markup';render()">نسبة على التكلفة</button>
+      <button class="${uCalc.mode === 'mult' ? 'sel' : ''}" onclick="uCalc.mode='mult';render()">معامل الضرب</button>
+    </div>`;
+  const rateField = (uCalc.mode === 'markup')
+    ? `<div class="field"><label>النسبة %</label><input inputmode="numeric" value="${esc(uCalc.pct)}" oninput="uCalc.pct=this.value;uCalcLive()" aria-label="نسبة الربح على التكلفة %"></div>
+       <div class="card-sub" style="margin:2px 4px 10px;">سعر البيع = سعر القطعة + النسبة · مثال: <span dir="ltr">40 + 50% = 60</span></div>`
+    : `<div class="field"><label>المعامل</label><input inputmode="decimal" value="${esc(uCalc.mult)}" oninput="uCalc.mult=this.value;uCalcLive()" aria-label="معامل الضرب"></div>
+       <div class="card-sub" style="margin:2px 4px 10px;">سعر البيع = سعر القطعة × المعامل · مثال: <span dir="ltr">40 × 1.5 = 60</span></div>`;
+  return shopShell(`
     <div class="card">
-      <div class="card-title"><span>سعر الكرتونة</span></div>
-      <div class="field" style="margin-top:8px;"><input data-money="1" inputmode="decimal" value="${esc(uCalc.carton)}" oninput="uCalc.carton=this.value;uCalcLive()" aria-label="سعر الكرتونة"></div>
-      <div class="field"><label>عدد القطع في الكرتونة</label><input inputmode="numeric" value="${esc(uCalc.pieces)}" oninput="uCalc.pieces=this.value;uCalcLive()" aria-label="عدد القطع"></div>
-      <div class="field"><label>طريقة حساب سعر البيع</label>
-        <div class="chips" style="margin-top:6px;">
-          <button class="chip ${uCalc.mode === 'markup' ? 'sel' : ''}" onclick="uCalc.mode='markup';render()">نسبة على التكلفة</button>
-          <button class="chip ${uCalc.mode === 'mult' ? 'sel' : ''}" onclick="uCalc.mode='mult';render()">معامل الضرب</button>
-        </div>
-      </div>
-      ${uCalc.mode === 'markup'
-        ? `<div class="field"><label>نسبة الربح على التكلفة %</label><input inputmode="numeric" value="${esc(uCalc.pct)}" oninput="uCalc.pct=this.value;uCalcLive()" aria-label="نسبة الربح على التكلفة %"><div class="card-sub" style="margin-top:6px;">سعر البيع = سعر القطعة + النسبة. مثال: 40 و50% = 60</div></div>`
-        : `<div class="field"><label>معامل الضرب</label><input inputmode="decimal" value="${esc(uCalc.mult)}" oninput="uCalc.mult=this.value;uCalcLive()" aria-label="معامل الضرب"><div class="card-sub" style="margin-top:6px;">سعر البيع = سعر القطعة × المعامل. مثال: 40 × 1.5 = 60</div></div>`}
+      <div class="field"><label>سعر الكرتونة</label><input data-money="1" inputmode="decimal" value="${esc(uCalc.carton)}" oninput="uCalc.carton=this.value;uCalcLive()" aria-label="سعر الكرتونة"></div>
+      <div class="field"><label>عدد القطع</label><input inputmode="numeric" value="${esc(uCalc.pieces)}" oninput="uCalc.pieces=this.value;uCalcLive()" aria-label="عدد القطع"></div>
+      ${modeSeg}
+      ${rateField}
     </div>
     <div class="card">
       <div class="card-title"><span>النتيجة</span></div>
@@ -9067,8 +9067,7 @@ function screenUnit(){
       <div class="card-title"><span>تطبيق على منتج موجود</span></div>
       <div class="chips" style="margin-top:8px;">${chips || '<span class="card-sub">لا يوجد منتجات.</span>'}</div>
     </div>
-  </div>
-  ${bnav('home')}`;
+  `, 'unit');
 }
 
 /* ---------- تاجر ٢: تسعير بالهامش ---------- */
