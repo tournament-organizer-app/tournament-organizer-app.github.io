@@ -5641,7 +5641,7 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.116';
+const APP_VERSION = '1.0.117';
 /* PLAY_BUILD is switched on only in the Google Play build: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
 const PLAY_BUILD = false;
@@ -9750,6 +9750,12 @@ function saveSplit(){
   PI().splits.unshift({id: 'sp' + Date.now()+Math.floor(Math.random()*1000), total: total, people: people, per: Math.ceil(total / people), note: String(splitForm.note || ''), date: isoOf(new Date())});
   splitForm = null; saveState(); render(); toast('تم الحفظ');
 }
+function splitPer(){
+  const el = document.getElementById('split-per');
+  if(!el || !splitForm) return;
+  const total = numv(splitForm.total), people = Math.max(numv(splitForm.people), 1);
+  el.textContent = fmt(total > 0 ? Math.ceil(total / people) : 0);
+}
 function screenSplit(){
   const k = PI();
   const rows = k.splits.slice(0, 10).map(function(x){
@@ -9758,11 +9764,11 @@ function screenSplit(){
   const form = splitForm ? `<div class="card">
       <div class="card-title"><span>قسمة جديدة</span></div>
       <div class="row" style="margin-top:10px;">
-        <div class="field" style="flex:1;"><label>إجمالي الحساب</label><input data-money="1" inputmode="decimal" value="${esc(splitForm.total)}" oninput="splitForm.total=this.value" aria-label="إجمالي الحساب"></div>
-        <div class="field" style="flex:1;"><label>عدد الأشخاص</label><input inputmode="numeric" value="${esc(splitForm.people)}" oninput="splitForm.people=this.value" aria-label="عدد الأشخاص"></div>
+        <div class="field" style="flex:1;"><label>إجمالي الحساب</label><input data-money="1" inputmode="decimal" value="${esc(splitForm.total)}" oninput="splitForm.total=this.value;splitPer()" aria-label="إجمالي الحساب"></div>
+        <div class="field" style="flex:1;"><label>عدد الأشخاص</label><input inputmode="numeric" value="${esc(splitForm.people)}" oninput="splitForm.people=this.value;splitPer()" aria-label="عدد الأشخاص"></div>
       </div>
       <div class="field" style="margin-top:10px;"><label>ملاحظة</label><input value="${esc(splitForm.note)}" oninput="splitForm.note=this.value" placeholder="مثال: عشاء"></div>
-      <div class="bank-total"><span class="t1">نصيب الفرد</span><span class="t2">${fmt(Math.ceil(numv(splitForm.total) / Math.max(numv(splitForm.people), 1)))}</span></div>
+      <div class="bank-total"><span class="t1">نصيب الفرد</span><span class="t2" id="split-per">${fmt(Math.ceil(numv(splitForm.total) / Math.max(numv(splitForm.people), 1)))}</span></div>
       <div class="row" style="margin-top:10px;"><button class="mini" onclick="saveSplit()">حفظ</button><button class="mini ghost" onclick="splitForm=null;render()">إلغاء</button></div>
     </div>` : `<button class="btn" style="margin-bottom:12px;" onclick="openSplitForm()">+ قسمة</button>`;
   return `${header('قسمة الحساب')}
