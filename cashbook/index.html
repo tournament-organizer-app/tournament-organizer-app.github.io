@@ -912,6 +912,20 @@ try{
     __lastCmp = stateCmp();
   }
 }catch(e){}
+// 1.0.118: بقايا الحذف القديم — منتجات مؤرشفة بلا مبيعات تُشال من التخزين
+try{
+  if(state && !state.purgeArchV118){
+    ['merchant','personal'].forEach(function(k){
+      const sd = state.sides && state.sides[k];
+      if(sd && Array.isArray(sd.products)){
+        sd.products = sd.products.filter(function(p){ return !(p && p.archived && (!p.sales || !p.sales.length)); });
+      }
+    });
+    state.purgeArchV118 = true;
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+    __lastCmp = stateCmp();
+  }
+}catch(e){}
 function S(){ return state.sides[state.side]; }
 function otherSide(){ return state.side === 'merchant' ? 'personal' : 'merchant'; }
 function setSide(s){
@@ -4082,20 +4096,16 @@ function purgeMyShopNow(){
   toast(TRX('تم حذف المتجر نهائيًا'));
 }
 function deleteRepItem(id){
-  if(repItemDelId !== id){ repItemDelId = id; render(); return; }
+  if(!confirm(TRX('حذف الصنف نهائيًا؟'))) return;
   const w = rw();
-  const it1 = w.items.filter(function(x){ return x.id === id; })[0];
-  if(it1){ it1.archived = true; it1.archivedAt = isoOf(new Date()); }
-  repItemDelId = null; saveState(); render();
-  toast(TRX('تم حذف الصنف — مبيعاته محفوظة'));
+  w.items = (w.items || []).filter(function(x){ return x.id !== id; });
+  repItemDelId = null; saveState(); render(); toast(TRX('تم حذف الصنف'));
 }
 function delShopItem(shopId, itemId){
-  const key = shopId + '|' + itemId;
-  if(shopItemDelId !== key){ shopItemDelId = key; render(); return; }
+  if(!confirm(TRX('حذف الصنف نهائيًا؟'))) return;
   const sh = shopById(shopId); if(!sh) return;
-  const it2 = (sh.items || []).filter(function(x){ return x.id===itemId; })[0];
-  if(it2){ it2.archived = true; it2.archivedAt = isoOf(new Date()); }
-  shopItemDelId = null; saveState(); render(); toast(TRX('تم حذف الصنف — سعره السابق محفوظ'));
+  sh.items = (sh.items || []).filter(function(x){ return x.id !== itemId; });
+  shopItemDelId = null; saveState(); render(); toast(TRX('تم حذف الصنف'));
 }
 function commitShopAdd(shopId){
   const d = repShopAdd[shopId] || {name:'', price:''};
@@ -4638,7 +4648,6 @@ const sortOpts = [['name', 'بالاسم'], ['left', TRX('بالمتبقي لل�
     <button class="btn" style="background:var(--green-soft);color:var(--text);box-shadow:none;margin-bottom:10px;" onclick="shareArrears()">مشاركة تقرير المتأخرات</button>
     <button class="btn" style="background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);margin-bottom:12px;" onclick="printArrears()">كشف المتأخرات PDF</button>
     <div id="reps-list">${repCardsHTML()}</div>
-    ${archivedRepsHTML()}
     ${repForm ? `<div class="inline-form" style="margin:12px 0;">
       <input id="rp-name" placeholder="اسم المندوب" value="${esc(repForm.name||'')}" oninput="repForm.name=this.value">
       <input id="rp-phone" placeholder="رقم التليفون" inputmode="tel" value="${esc(repForm.phone||'')}" oninput="repForm.phone=this.value">
@@ -5641,7 +5650,7 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.117';
+const APP_VERSION = '1.0.118';
 /* PLAY_BUILD is switched on only in the Google Play build: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
 const PLAY_BUILD = false;
@@ -7224,12 +7233,16 @@ function saveProd(){
   prodForm = null; saveState(); render(); toast('تمت إضافة المنتج');
 }
 function deleteProd(id){
-  if(prodDelId !== id){ prodDelId = id; render(); return; }
-  const p = products().find(x => x.id === id);
+  const arr = S().products || [];
+  const p = arr.find(x => x.id === id);
   if(!p){ prodDelId = null; render(); return; }
-  p.archived = true; p.archivedAt = isoOf(new Date());
-  prodDelId = null; saveState(); render();
-  toast('تم حذف المنتج — أرباحه السابقة محفوظة');
+  const sales = (p.sales || []).length;
+  const msg = sales
+    ? 'حذف المنتج نهائيًا؟ عليه ' + sales + ' عملية بيع، وستختفي أرباحه من الحساب.'
+    : 'حذف المنتج نهائيًا؟';
+  if(!confirm(msg)) return;
+  S().products = arr.filter(x => x.id !== id);
+  prodDelId = null; saveState(); render(); toast('تم حذف المنتج');
 }
 function openProdSaleForm(id){ saleFormFor = id; prodForm = null; render(); }
 function saveProdSale(){
@@ -7288,7 +7301,7 @@ function prodCardHTML(p){
     </div>` : '';
   return `<div class="card">
       <div class="card-title"><span>${esc(p.name)}</span>
-        <span><button class="linklike" style="color:var(--red);" onclick="deleteProd('${p.id}')">${prodDelId===p.id?TRX('تأكيد الحذف'):'حذف'}</button></span>
+        <span><button class="linklike" style="color:var(--red);" onclick="deleteProd('${p.id}')">حذف</button></span>
       </div>
       <div class="card-sub" style="margin-top:4px;">شراء ${fmt(p.cost)} · بيع ${fmt(p.price)} · ربح القطعة ${fmt(st.unit)}</div>
       <div class="bank-row" style="margin-top:8px;"><span class="b-name">المبيعات</span><span class="b-bal">${st.qty} قطعة</span></div>
@@ -9002,6 +9015,12 @@ function applyMargin(id){
   p.price = price;
   saveState(); render(); toast('تم تحديث سعر ' + p.name);
 }
+function mgLive(){
+  const price = marginPrice(), cost = numv(mgCost);
+  const pEl = document.getElementById('mg-price'), fEl = document.getElementById('mg-profit');
+  if(pEl) pEl.textContent = price ? fmt(price) : '—';
+  if(fEl) fEl.textContent = price ? fmt(price - cost) : '—';
+}
 function screenMargin(){
   const price = marginPrice();
   const profit = price ? price - numv(mgCost) : 0;
@@ -9012,11 +9031,11 @@ function screenMargin(){
   <div class="screen">
     <div class="card">
       <div class="card-title"><span>احسب السعر</span></div>
-      <div class="field" style="margin-top:10px;"><label>سعر التكلفة</label><input data-money="1" inputmode="decimal" value="${esc(mgCost)}" onchange="mgCost=this.value;render()" aria-label="سعر التكلفة"></div>
-      <div class="field" style="margin-top:10px;"><label>الهامش المطلوب %</label><input inputmode="numeric" value="${esc(mgPct)}" onchange="mgPct=this.value;render()" aria-label="الهامش المطلوب %"></div>
-      ${price ? `<div class="bank-total"><span class="t1">سعر البيع</span><span class="t2">${fmt(price)}</span></div>
-      <div class="bank-row"><span class="b-name">ربح القطعة</span><span class="b-bal">${fmt(profit)}</span></div>
-      <div class="card-sub" style="margin-top:6px;">الهامش محسوب من سعر البيع، وليس مضافًا إلى التكلفة.</div>` : `<div class="card-sub" style="margin-top:10px;">اكتب التكلفة والهامش.</div>`}
+      <div class="field" style="margin-top:10px;"><label>سعر التكلفة</label><input data-money="1" inputmode="decimal" value="${esc(mgCost)}" oninput="mgCost=this.value;mgLive()" aria-label="سعر التكلفة"></div>
+      <div class="field" style="margin-top:10px;"><label>الهامش المطلوب %</label><input inputmode="numeric" value="${esc(mgPct)}" oninput="mgPct=this.value;mgLive()" aria-label="الهامش المطلوب %"></div>
+      <div class="bank-total" style="margin-top:8px;"><span class="t1">سعر البيع</span><span class="t2" id="mg-price">${price ? fmt(price) : '—'}</span></div>
+      <div class="bank-row"><span class="b-name">ربح القطعة</span><span class="b-bal" id="mg-profit">${price ? fmt(profit) : '—'}</span></div>
+      <div class="card-sub" style="margin-top:6px;">الهامش محسوب من سعر البيع، وليس مضافًا إلى التكلفة.</div>
     </div>
     <div class="card">
       <div class="card-title"><span>طبّق السعر على منتج</span><span class="card-sub">${activeProducts().length}</span></div>
@@ -9715,11 +9734,26 @@ function saveTransfer(){
   PI().transfers.unshift({id: trId, from: from.name, to: to.name, amount: amount, fee: fee, date: isoOf(new Date()), fromId: from.id, toId: to.id});
   trForm = null; saveState(); render(); toast('تم التحويل');
 }
+function deleteTransfer(id){
+  if(!confirm('حذف التحويل وإرجاع المبالغ إلى الحسابات؟')) return;
+  const s = state.sides.personal, k = PI();
+  const t = (k.transfers || []).filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  const fee = numv(t.fee || 0);
+  const from = (s.banks || []).filter(function(b){ return b.id === t.fromId; })[0];
+  const to = (s.banks || []).filter(function(b){ return b.id === t.toId; })[0];
+  if(from) from.balance = numv(from.balance) + numv(t.amount) + fee;
+  if(to) to.balance = numv(to.balance) - numv(t.amount);
+  if(fee > 0) s.spent = numv(s.spent) - fee;
+  s.ops = (s.ops || []).filter(function(o){ return o.trId !== id && o.trFee !== id; });
+  k.transfers = (k.transfers || []).filter(function(x){ return x.id !== id; });
+  saveState(); render(); toast('تم حذف التحويل');
+}
 function screenTransfer(){
   const s = state.sides.personal;
   const k = PI();
   const rows = k.transfers.slice(0, 10).map(function(t){
-    return `<div class="bank-row"><span class="b-name">${esc(t.from)} ← ${esc(t.to)} <span class="card-sub">${fmtDate(t.date)}</span></span><span class="b-bal">${fmt(t.amount)}</span></div>`;
+    return `<div class="bank-row"><span class="b-name">${esc(t.from)} ← ${esc(t.to)} <span class="card-sub">${fmtDate(t.date)}</span></span><span class="b-bal">${fmt(t.amount)}</span><button class="linklike" style="color:var(--red);margin-inline-start:8px;" onclick="deleteTransfer('${t.id}')">حذف</button></div>`;
   }).join('') || `<div class="card-sub">لا يوجد تحويلات بعد.</div>`;
   const form = (trForm && s.banks.length >= 2) ? `<div class="card">
       <div class="card-title"><span>تحويل جديد</span></div>
@@ -9750,6 +9784,11 @@ function saveSplit(){
   PI().splits.unshift({id: 'sp' + Date.now()+Math.floor(Math.random()*1000), total: total, people: people, per: Math.ceil(total / people), note: String(splitForm.note || ''), date: isoOf(new Date())});
   splitForm = null; saveState(); render(); toast('تم الحفظ');
 }
+function deleteSplit(id){
+  if(!confirm('حذف القسمة نهائيًا؟')) return;
+  PI().splits = PI().splits.filter(function(x){ return x.id !== id; });
+  saveState(); render(); toast('تم حذف القسمة');
+}
 function splitPer(){
   const el = document.getElementById('split-per');
   if(!el || !splitForm) return;
@@ -9759,7 +9798,7 @@ function splitPer(){
 function screenSplit(){
   const k = PI();
   const rows = k.splits.slice(0, 10).map(function(x){
-    return `<div class="bank-row"><span class="b-name">${esc(x.note || 'حساب')} <span class="card-sub">${x.people} أشخاص · ${fmtDate(x.date)}</span></span><span class="b-bal">${fmt(x.per)} للفرد</span></div>`;
+    return `<div class="bank-row"><span class="b-name">${esc(x.note || 'حساب')} <span class="card-sub">${x.people} أشخاص · ${fmtDate(x.date)}</span></span><span class="b-bal">${fmt(x.per)} للفرد</span><button class="linklike" style="color:var(--red);margin-inline-start:8px;" onclick="deleteSplit('${x.id}')">حذف</button></div>`;
   }).join('') || `<div class="card-sub">لا يوجد قسمات بعد.</div>`;
   const form = splitForm ? `<div class="card">
       <div class="card-title"><span>قسمة جديدة</span></div>
@@ -9788,6 +9827,11 @@ function saveLoan(){
   if(!name || amount <= 0){ toast('اكتب الاسم والمبلغ'); return; }
   PI().loans.unshift({id: 'ln' + Date.now()+Math.floor(Math.random()*1000), name: name, amount: amount, dir: loanForm.dir, cur: cur() || '', settled: false, date: isoOf(new Date())});
   loanForm = null; saveState(); render(); toast('تم الحفظ');
+}
+function deleteLoan(id){
+  if(!confirm('حذف السلفة نهائيًا؟')) return;
+  PI().loans = PI().loans.filter(function(x){ return x.id !== id; });
+  saveState(); render(); toast('تم حذف السلفة');
 }
 function settleLoan(id){
   const l = PI().loans.find(function(x){ return x.id === id; });
@@ -9819,7 +9863,7 @@ function screenLoans(){
     return `<div class="card">
       <div class="card-title"><span>${esc(l.name)}</span><span class="card-sub">${l.dir === 'لي' ? 'لي عليه' : 'عليّ له'}</span></div>
       <div class="bank-row" style="margin-top:8px;"><span class="b-name">${fmtDate(l.date)}</span><span class="b-bal ${l.settled ? '' : (l.dir === 'لي' ? '' : 'neg')}">${fmt(l.amount)}${(ltMulti || (l.cur && l.cur !== cur())) ? ' ' + curDisp(l.cur || cur()) : ''}</span></div>
-      <div class="row" style="margin-top:10px;"><button class="mini ${l.settled ? 'ghost' : ''}" onclick="settleLoan('${l.id}')">${l.settled ? 'أعدها غير مسددة' : 'تم السداد'}</button></div>
+      <div class="row" style="margin-top:10px;"><button class="mini ${l.settled ? 'ghost' : ''}" onclick="settleLoan('${l.id}')">${l.settled ? 'أعدها غير مسددة' : 'تم السداد'}</button><button class="mini ghost" style="color:var(--red);" onclick="deleteLoan('${l.id}')">حذف</button></div>
     </div>`;
   }).join('') || `<div class="card"><div class="card-sub">لا يوجد سلف مسجلة.</div></div>`;
   const form = loanForm ? `<div class="card">
@@ -9854,6 +9898,11 @@ function screenLoans(){
 /* ---------- شخصي ٨: دفتر البيت المشترك ---------- */
 let homeBookForm = null;
 function openHomeBookForm(){ homeBookForm = {member: '', item: '', amount: ''}; render(); }
+function deleteHomeBook(id){
+  if(!confirm('حذف الحركة نهائيًا؟')) return;
+  PI().homebook = PI().homebook.filter(function(x){ return x.id !== id; });
+  saveState(); render(); toast('تم حذف الحركة');
+}
 function saveHomeBook(){
   const member = String(homeBookForm.member || '').trim();
   const amount = numv(homeBookForm.amount);
@@ -9873,7 +9922,7 @@ function screenHomeBook(){
     return `<div class="bank-row"><span class="b-name">${esc(m)}</span><span class="b-bal ${diff < 0 ? 'neg' : ''}">${fmt(byMember[m])}${members.length > 1 ? ' · ' + (diff >= 0 ? 'له ' + fmt(diff) : 'عليه ' + fmt(-diff)) : ''}</span></div>`;
   }).join('') || `<div class="card-sub">لا يوجد حركات.</div>`;
   const rows = k.homebook.slice(0, 12).map(function(e){
-    return `<div class="bank-row"><span class="b-name">${esc(e.item)} <span class="card-sub">${esc(e.member)} · ${fmtDate(e.date)}</span></span><span class="b-bal">${fmt(e.amount)}</span></div>`;
+    return `<div class="bank-row"><span class="b-name">${esc(e.item)} <span class="card-sub">${esc(e.member)} · ${fmtDate(e.date)}</span></span><span class="b-bal">${fmt(e.amount)}</span><button class="linklike" style="color:var(--red);margin-inline-start:8px;" onclick="deleteHomeBook('${e.id}')">حذف</button></div>`;
   }).join('') || `<div class="card-sub">لا يوجد حركات.</div>`;
   const form = homeBookForm ? `<div class="card">
       <div class="card-title"><span>حركة جديدة</span></div>
