@@ -929,6 +929,12 @@ try{
 function S(){ return state.sides[state.side]; }
 function otherSide(){ return state.side === 'merchant' ? 'personal' : 'merchant'; }
 function setSide(s){
+  if(s === 'merchant' && !planActive()){
+    state.side = 'merchant';
+    try{ localStorage.setItem('cashbook_side', 'merchant'); }catch(e){}
+    render();
+    return;
+  }
   if(state.side === s){
     if(isRepsTab() || location.hash === '#/trader' || !location.hash){ go('#/home'); render(); return; }
     return;
@@ -1016,6 +1022,7 @@ function header(title){
     <div class="h-line">
       <button class="h-btn menu-btn" onclick="openDrawer()" aria-label="القائمة">${ICONS.menu}</button>
       <button class="h-btn calc-btn" onclick="openCalc()" aria-label="آلة حاسبة">${ICONS.calc}</button>
+      <button class="h-btn share-btn" onclick="shareCurrentScreen()" aria-label="تصدير">${I('<path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13.5V20h14v-6.5"/>')}</button>
       <div class="h-title">${esc(title)}</div>
       <button class="h-btn home-btn" onclick="go('#/home')" aria-label="الرئيسية">${ICONS.home}</button>
       <button class="h-btn theme-btn" onclick="toggleTheme()" aria-label="الوضع الليلي">${isDark() ? ICONS.sun : ICONS.moon}</button>
@@ -1073,6 +1080,14 @@ function go(hash){
   }
   location.hash = hash;
 }
+try{
+  if(typeof document !== 'undefined' && !window.__amEsc){
+    window.__amEsc = 1;
+    document.addEventListener('keydown', function(e){
+      if(e && e.key === 'Escape' && amSwitcher){ amSwitcher = false; render(); }
+    });
+  }
+}catch(e){}
 function openDrawer(){ render(true); }
 function closeDrawer(){ render(false); }
 
@@ -1707,10 +1722,35 @@ let amForm = null;
 let amDelId = null;
 let amMoveForm = null;
 let amMoveDel = null;
+let amSwitcher = false;
 const AM_METHODS_DEFAULT = ['كاش','تحويل بنكي','حوالة','محفظة إلكترونية','شيك','دفع في مكان متفق عليه'];
 function amReceived(a){ return (a.moves||[]).filter(m=>m.kind==='in').reduce((t,m)=>t+(Number(m.amount)||0),0); }
 function amPaid(a){ return (a.moves||[]).filter(m=>m.kind==='out').reduce((t,m)=>t+(Number(m.amount)||0),0); }
 function amLeft(a){ return amReceived(a) - amPaid(a); }
+function amSwitchTo(id){
+  amSwitcher = false;
+  const y = (typeof window !== 'undefined' && window.scrollY) || 0;
+  go('#/amana/' + id);
+  setTimeout(function(){ try{ window.scrollTo(0, y); }catch(e){} }, 0);
+}
+function amSwitcherHTML(curId){
+  const list = (S().amanat || []);
+  const items = list.map(function(x){
+    const left = amReceived(x) - amPaid(x);
+    const sel = x.id === curId;
+    const tag = (x.cur && x.cur !== cur()) ? ' ' + curDisp(x.cur) : '';
+    const col = left < 0 ? '#B3261E' : (left > 0 ? '#0F7A56' : '#15211B');
+    return '<button onclick="amSwitchTo(\'' + x.id + '\')" style="width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:11px 12px 11px 12px;background:' + (sel ? '#F4FAF6' : '#fff') + ';border:0;border-top:1px solid #EDF2EF;border-right:3px solid ' + (sel ? '#12805C' : 'transparent') + ';font:inherit;color:inherit;text-align:right;">' +
+      '<span style="font-weight:' + (sel ? '700' : '500') + ';font-size:13.5px;color:#15211B;">' + esc(x.name) + '</span>' +
+      '<span dir="ltr" style="font-weight:700;font-size:13.5px;color:' + col + ';font-variant-numeric:tabular-nums;">' + fmt(left) + esc(tag) + '</span>' +
+    '</button>';
+  }).join('');
+  return '<div onclick="amSwitcher=false;render()" style="position:fixed;inset:0;z-index:55;background:transparent;"></div>' +
+    '<div style="position:absolute;top:calc(100% + 6px);right:0;left:0;z-index:60;background:#fff;border:1px solid #DCE6E1;border-radius:12px;box-shadow:0 14px 34px rgba(8,20,15,.16);max-height:340px;overflow:auto;">' +
+      '<div style="padding:9px 12px;font-size:10px;color:#5F6B65;border-bottom:1px solid #EDF2EF;">' + 'كل الأمانات · ' + list.length + '</div>' +
+      (items || '<div style="padding:12px;font-size:12px;color:#5F6B65;">لا توجد أمانات</div>') +
+    '</div>';
+}
 function amMovesWithBalance(a){
   const asc = (a.moves||[]).slice().sort((x,y)=> String(x.date||'').localeCompare(String(y.date||'')) || String(x.id).localeCompare(String(y.id)));
   let run = 0;
@@ -1946,7 +1986,16 @@ function screenAmanaDetail(id){
   }).join('');
   return `${header(a.name)}
   <div class="screen">
-    <button class="mini ghost" onclick="go('#/others')">← كل الأمانات</button>
+    <div style="position:relative;">
+      <button onclick="amSwitcher=!amSwitcher;render()" aria-label="تغيير الأمانة" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #DCE6E1;border-radius:10px;padding:10px 12px;font:inherit;color:inherit;text-align:right;">
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+          <span style="font-size:10px;color:#5F6B65;">الأمانة الحالية</span>
+          <span style="font-weight:700;font-size:15px;color:#15211B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.name)}</span>
+        </span>
+        <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#EAF4EF;color:#0D6A4B;font-size:13px;line-height:1;">▼</span>
+      </button>
+      ${amSwitcher ? amSwitcherHTML(a.id) : ''}
+    </div>
     <div class="card" style="margin-top:10px;">
       <div class="card-title"><span>${esc(a.name)}</span><span class="card-sub">${esc(a.purpose)}</span></div>
       <div style="display:flex;gap:8px;margin-top:10px;">
@@ -4096,8 +4145,20 @@ function purgeMyShopNow(){
   toast(TRX('تم حذف المتجر نهائيًا'));
 }
 function deleteRepItem(id){
-  if(!confirm(TRX('حذف الصنف نهائيًا؟'))) return;
   const w = rw();
+  const it = (w.items || []).find(function(x){ return x.id === id; });
+  if(!it){ repItemDelId = null; render(); return; }
+  const left = repLeft(it);
+  const sold = repSoldQty(it.name);
+  if(left > 0 || sold > 0){
+    repItemDelId = null; render();
+    const parts = [];
+    if(left > 0) parts.push(TRX('المتبقي في العهدة') + ' ' + fmt(left));
+    if(sold > 0) parts.push(TRX('مبيعات مسجلة') + ' ' + fmt(sold));
+    toast(TRX('لا يمكن حذف صنف ما زال في العهدة أو عليه مبيعات') + ' · ' + parts.join(' · '));
+    return;
+  }
+  if(!confirm(TRX('حذف الصنف نهائيًا؟'))) return;
   w.items = (w.items || []).filter(function(x){ return x.id !== id; });
   repItemDelId = null; saveState(); render(); toast(TRX('تم حذف الصنف'));
 }
@@ -4281,7 +4342,7 @@ function saveDmg(id){
   if(qty <= 0){ toast('اكتب الكمية'); return; }
   const left = repLeft(it);
   if(qty > left){ toast('الكمية في العهدة ' + fmt(left) + ' فقط'); return; }
-  RI().returns.unshift({id:'rt'+Date.now()+Math.floor(Math.random()*1000), shopId:'', name: it.name, qty: qty, kind:'تالف', amount: 0, cost: (numv(it.unitPrice) || 0), date: isoOf(new Date()), note: '', source:'custody', returned:false});
+  RI().returns.unshift({id:'rt'+Date.now()+Math.floor(Math.random()*1000), shopId:'', name: it.name, qty: qty, kind:'تالف', amount: 0, cost: itemUnitCost(it), date: isoOf(new Date()), note: '', source:'custody', returned:false});
   delete dmgDraft[id]; dmgConfirmId = null; saveState(); render(); toast('تم تسجيل التالف');
 }
 function markDamagedReturned(id){
@@ -4393,13 +4454,13 @@ function screenRepShop(id){
     return `<div class="card">
       <div class="card-title"><span>${esc(it.name)}</span><span class="card-sub">${cost ? ('تكلفة ' + fmt(cost)) : 'بدون تكلفة'}</span></div>
       <div class="row rw-row" style="margin-top:10px;">
-        <input data-money="1" inputmode="decimal" placeholder="سعر البيع" value="${it.price||''}" style="${losing ? 'border-color:var(--red);color:var(--red);font-weight:700;' : ''}" onchange="setShopPrice('${sh.id}','${it.id}',this.value)">
-        <button class="mini" onclick="delShopItem('${sh.id}','${it.id}')">${shopItemDelId===(sh.id+'|'+it.id)?TRX('تأكيد الحذف'):'حذف'}</button>
+        <input data-money="1" inputmode="decimal" placeholder="سعر البيع" value="${esc(it.price||'')}" style="${losing ? 'border-color:var(--red);color:var(--red);font-weight:700;' : ''}" data-shop="${esc(sh.id)}" data-item="${esc(it.id)}" onchange="setShopPrice(this.dataset.shop,this.dataset.item,this.value)">
+        <button class="mini" data-shop="${esc(sh.id)}" data-item="${esc(it.id)}" onclick="delShopItem(this.dataset.shop,this.dataset.item)">${shopItemDelId===(sh.id+'|'+it.id)?TRX('تأكيد الحذف'):'حذف'}</button>
       </div>
       ${losing ? `<div class="card-sub" style="margin-top:6px;color:var(--red);font-weight:700;">السعر أقل من التكلفة — تبيع بخسارة</div>` : ''}
       <div class="row rw-row" style="margin-top:10px;">
-        <input inputmode="numeric" placeholder="الكمية" value="${esc(repSellQty[key]||'1')}" oninput="repSellQty['${key}']=this.value">
-        <button class="mini" onclick="addSale('${sh.id}',${JSON.stringify(it.name).replace(/"/g,'&quot;')})">تسجيل بيع</button>
+        <input inputmode="numeric" placeholder="الكمية" value="${esc(repSellQty[key]||'1')}" data-k="${esc(key)}" oninput="repSellQty[this.dataset.k]=this.value">
+        <button class="mini" data-shop="${esc(sh.id)}" data-name="${esc(it.name)}" onclick="addSale(this.dataset.shop,this.dataset.name)">تسجيل بيع</button>
       </div>
     </div>`;
   }).join('');
@@ -5020,96 +5081,296 @@ function screenRepDetail(id){
 
 
 /* ---------- sharing ---------- */
-function shareCanvas(lines, opts){
-  const en = (function(){ try{ return !!(window.__lang && window.__lang() === 'en'); }catch(e){ return false; } })();
-  const TR = function(x){
-    const t = String(x == null ? '' : x);
-    if(!en) return t;
-    try{ if(typeof window.__trStr === 'function') return window.__trStr(t); }catch(e){}
-    return t;
-  };
-  const W = 900, PAD = 60;
-  const X = en ? PAD : W - PAD;
-  const ALIGN = en ? 'left' : 'right';
+function bidiNum(t){
+  return String(t == null ? '' : t).replace(/([-+\u2212]?[0-9][0-9,.\u066B\u066C]*(?:\s?%)?)/g, '\u2066$1\u2069');
+}
+/* ---------- التصميم المدموج للتصدير: ترويسة رسمية + حقول + جدول مضغوط ملوّن + إجماليات + تذييل ---------- */
+const DOC_W = 794, DOC_PAD = 34, DOC_BAND = 118, DOC_INFO = 78, DOC_CARDS = 50,
+      DOC_HEAD = 24, DOC_ROW = 26, DOC_TOT = 32, DOC_MINH = 1123;
+function docFont(sz, bold){ return (bold ? 'bold ' : '') + sz + 'px system-ui, "Noto Sans Arabic", sans-serif'; }
+function docRound(ctx, x, y, w, h, r){
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function docHasAr(t){ return /[\u0600-\u06FF]/.test(String(t == null ? '' : t)); }
+function docIsMoney(t){
+  return /(ر\.س|ج\.س|ر\.ق|د\.ك|د\.إ|ر\.ع|د\.ب|\$|€|ريال|جنيه|دينار|درهم)/.test(String(t == null ? '' : t));
+}
+function docDrawNum(ctx, text, x, y){
+  const s = String(text == null ? '' : text);
+  const sd = ctx.direction;
+  ctx.direction = (!docHasAr(s) || docIsMoney(s)) ? 'ltr' : 'rtl';
+  ctx.fillText(s, x, y);
+  ctx.direction = sd;
+}
+function docWrap(ctx, text, maxW, maxLines){
+  const words = String(text == null ? '' : text).split(/\s+/).filter(function(w){ return w.length; });
+  const out = [];
+  let line = '';
+  words.forEach(function(w){
+    const t = line ? line + ' ' + w : w;
+    if(!line || ctx.measureText(t).width <= maxW){ line = t; }
+    else { out.push(line); line = w; }
+  });
+  if(line) out.push(line);
+  if(!out.length) return [''];
+  if(!maxLines || out.length <= maxLines) return out;
+  const cut = out.slice(0, maxLines);
+  cut[maxLines - 1] = stmtFit(ctx, cut[maxLines - 1] + ' ' + out.slice(maxLines).join(' '), maxW);
+  return cut;
+}
+/* doc: {title, issued, fields:[{k,v}], cards:[{k,v,c}], cols:[{head,w,a}], rows:[{cells:[{t,c,a,b,sz,num}],kind,section}], totals:{label,cells:[{col,t,c}]}, note, pageLabel} */
+function docDraw(doc, opts){
+  opts = opts || {};
+  const en = stmtEn();
+  const W = DOC_W, PAD = DOC_PAD, CW = W - PAD * 2;
+  const align = en ? 'left' : 'right';
+  const other = en ? 'right' : 'left';
+  const cols = doc.cols || [];
+  const cards = (doc.cards || []).slice(0, 4);
   const meas = document.createElement('canvas').getContext('2d');
-  const wrap = function(text, font, maxW){
-    meas.font = font;
-    const words = String(text).split(/\s+/).filter(function(w){ return w.length; });
-    const out = [];
-    let curLine = '';
-    words.forEach(function(w){
-      let word = w;
-      if(meas.measureText(word).width > maxW){
-        while(word && meas.measureText(word).width > maxW){
-          let k = 1;
-          while(k < word.length && meas.measureText(word.slice(0, k + 1)).width <= maxW) k++;
-          if(curLine){ out.push(curLine); curLine = ''; }
-          out.push(word.slice(0, k));
-          word = word.slice(k);
-        }
-      }
-      if(!word) return;
-      const cand = curLine ? curLine + ' ' + word : word;
-      if(meas.measureText(cand).width <= maxW || !curLine) curLine = cand;
-      else { out.push(curLine); curLine = word; }
+  const rawRows = doc.rows || [];
+  const layout = rawRows.map(function(r){
+    const cells = r.cells || [];
+    let h = DOC_ROW;
+    const drawn = cells.map(function(cell, i){
+      const col = cols[i] || {w: CW / Math.max(cells.length, 1)};
+      const sz = cell.sz || 12;
+      meas.font = docFont(sz, cell.b);
+      const lines = (cell.wrap === false) ? [stmtFit(meas, cell.t, col.w - 14)] : docWrap(meas, cell.t, col.w - 14, 2);
+      if(lines.length > 1) h = Math.max(h, 8 + lines.length * (sz + 4));
+      return {lines: lines, sz: sz, b: cell.b, c: cell.c, a: cell.a, num: cell.num};
     });
-    if(curLine) out.push(curLine);
-    return out.length ? out : [''];
-  };
-  const labelFont = '34px system-ui, sans-serif';
-  const valueFont = 'bold 40px system-ui, sans-serif';
-  const bigFont = 'bold 76px system-ui, sans-serif';
-  const items = [];
-  (lines || []).forEach(function(l){
-    if(l.big){
-      wrap(TR(l.value), bigFont, W - PAD * 2).forEach(function(t){ items.push({t: t, font: bigFont, color: '#15211B', h: 92}); });
-      items.push({t: '', h: 20});
+    return {h: h, cells: drawn, kind: r.kind || '', section: !!r.section, label: r.label || ''};
+  });
+  const cardsTop = DOC_BAND + DOC_INFO + 10;
+  const bodyTop = DOC_BAND + DOC_INFO + (cards.length ? 10 + DOC_CARDS : 0) + 10;
+  const rowsH = layout.reduce(function(a, r){ return a + r.h; }, 0);
+  const tableH = DOC_HEAD + rowsH + (doc.totals ? DOC_TOT : 0);
+  const noteH = doc.note ? 14 + 54 : 0;
+  const H = Math.max(opts.minH || DOC_MINH, Math.ceil(bodyTop + tableH + noteH + 56));
+  const SS = 2;
+  const cv = document.createElement('canvas');
+  cv.width = W * SS; cv.height = H * SS;
+  const ctx = cv.getContext('2d');
+  ctx.scale(SS, SS);
+  ctx.direction = en ? 'ltr' : 'rtl';
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+
+  /* الشريط الأخضر */
+  ctx.fillStyle = '#0D6A4B'; ctx.fillRect(0, 0, W, DOC_BAND);
+  const lx = en ? PAD + 17 : W - PAD - 17, ly = 58;
+  ctx.strokeStyle = '#E3B341'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.arc(lx, ly, 17, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(lx, ly, 12, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(lx - 5, ly + 1); ctx.lineTo(lx - 1, ly + 6); ctx.lineTo(lx + 6, ly - 5); ctx.stroke();
+  const bx0 = en ? lx + 29 : lx - 29;
+  ctx.textAlign = align;
+  ctx.fillStyle = '#FFFFFF'; ctx.font = docFont(24, true);
+  ctx.fillText(stmtL('كاش بوك', 'Cash Book'), bx0, 52);
+  ctx.fillStyle = '#CFE9DE'; ctx.font = docFont(11.5);
+  ctx.fillText(stmtL('دفتر الحسابات', 'Bookkeeping'), bx0, 72);
+  ctx.textAlign = other;
+  ctx.fillStyle = '#FFFFFF'; ctx.font = docFont(17, true);
+  ctx.fillText(stmtFit(ctx, doc.title || '', CW * 0.52), en ? W - PAD : PAD, 52);
+  ctx.fillStyle = '#CFE9DE'; ctx.font = docFont(10.5);
+  ctx.fillText(stmtFit(ctx, doc.issued || '', CW * 0.52), en ? W - PAD : PAD, 70);
+
+  /* صف الحقول */
+  const fields = (doc.fields || []).slice(0, 3);
+  const fw = CW / Math.max(fields.length, 1);
+  fields.forEach(function(f, i){
+    const x0 = en ? PAD + i * fw : W - PAD - i * fw;
+    ctx.textAlign = align; ctx.fillStyle = '#5F6B65'; ctx.font = docFont(10);
+    ctx.fillText(stmtFit(ctx, f.k, fw - 18), x0, DOC_BAND + 26);
+    ctx.fillStyle = '#15211B'; ctx.font = docFont(13.5, true);
+    ctx.fillText(stmtFit(ctx, f.v, fw - 18), x0, DOC_BAND + 52);
+    if(i > 0){
+      const dx = en ? x0 : x0 + fw;
+      ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(dx, DOC_BAND + 12); ctx.lineTo(dx, DOC_BAND + 62); ctx.stroke();
+    }
+  });
+  ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(PAD, DOC_BAND + DOC_INFO); ctx.lineTo(W - PAD, DOC_BAND + DOC_INFO); ctx.stroke();
+
+  /* بطاقات الأرقام */
+  if(cards.length){
+    const gap = 8, cw = (CW - gap * (cards.length - 1)) / cards.length;
+    cards.forEach(function(c, i){
+      const x = en ? PAD + i * (cw + gap) : W - PAD - (i + 1) * cw - i * gap;
+      ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 1;
+      docRound(ctx, x, cardsTop, cw, DOC_CARDS, 8); ctx.stroke();
+      const tx = en ? x + 11 : x + cw - 11;
+      ctx.textAlign = align; ctx.fillStyle = '#5F6B65'; ctx.font = docFont(9.5);
+      ctx.fillText(stmtFit(ctx, c.k, cw - 20), tx, cardsTop + 19);
+      ctx.fillStyle = c.c || '#15211B'; ctx.font = docFont(14, true);
+      docDrawNum(ctx, stmtFit(ctx, c.v, cw - 20), tx, cardsTop + 39);
+    });
+  }
+
+  /* رأس الجدول */
+  ctx.fillStyle = '#0D6A4B'; ctx.fillRect(PAD, bodyTop, CW, DOC_HEAD);
+  let hx = en ? PAD : W - PAD;
+  cols.forEach(function(c){
+    const left = en ? hx : hx - c.w;
+    let sz = 10;
+    ctx.font = docFont(sz, true);
+    const head = stmtL(c.head[0], c.head[1]);
+    while(sz > 7.5 && ctx.measureText(head).width > c.w - 10){ sz -= 0.5; ctx.font = docFont(sz, true); }
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = (c.a === 'center') ? 'center' : align;
+    const tx = (c.a === 'center') ? left + c.w / 2 : (en ? left + 7 : left + c.w - 7);
+    ctx.fillText(head, tx, bodyTop + 16);
+    hx = en ? hx + c.w : hx - c.w;
+  });
+
+  /* الصفوف */
+  let y = bodyTop + DOC_HEAD;
+  layout.forEach(function(r){
+    if(r.section){
+      ctx.textAlign = align; ctx.fillStyle = '#0D6A4B'; ctx.font = docFont(11.5, true);
+      ctx.fillText(stmtFit(ctx, r.label, CW - 14), en ? PAD + 7 : W - PAD - 7, y + 18);
+      y += DOC_ROW;
       return;
     }
-    wrap(TR(l.label || ''), labelFont, W - PAD * 2).forEach(function(t){ items.push({t: t, font: labelFont, color: '#7C8882', h: 44}); });
-    wrap(TR(l.value == null ? '' : l.value), valueFont, W - PAD * 2).forEach(function(t){ items.push({t: t, font: valueFont, color: l.color || '#15211B', h: 52}); });
-    items.push({t: '', h: 30});
+    if(r.kind === 'in'){ ctx.fillStyle = '#F4FAF6'; ctx.fillRect(PAD, y, CW, r.h); }
+    else if(r.kind === 'out'){ ctx.fillStyle = '#FDF6F5'; ctx.fillRect(PAD, y, CW, r.h); }
+    if(r.kind === 'in' || r.kind === 'out'){
+      ctx.fillStyle = (r.kind === 'in') ? '#12805C' : '#C0392B';
+      ctx.fillRect(en ? PAD : W - PAD - 3, y, 3, r.h);
+    }
+    let xx = en ? PAD : W - PAD;
+    r.cells.forEach(function(cell, i){
+      const col = cols[i] || {w: CW / Math.max(r.cells.length, 1)};
+      const left = en ? xx : xx - col.w;
+      ctx.fillStyle = cell.c || '#15211B';
+      ctx.font = docFont(cell.sz, cell.b);
+      ctx.textAlign = (cell.a === 'center') ? 'center' : align;
+      const tx = (cell.a === 'center') ? left + col.w / 2 : (en ? left + 7 : left + col.w - 7);
+      const lh = cell.sz + 4;
+      const top = y + (r.h - cell.lines.length * lh) / 2;
+      cell.lines.forEach(function(ln, k){
+        const yy = top + k * lh + cell.sz * 0.92 + 2;
+        if(cell.num) docDrawNum(ctx, ln, tx, yy);
+        else ctx.fillText(ln, tx, yy);
+      });
+      xx = en ? xx + col.w : xx - col.w;
+    });
+    ctx.strokeStyle = '#F0F4F2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD, y + r.h); ctx.lineTo(W - PAD, y + r.h); ctx.stroke();
+    y += r.h;
   });
-  let bodyH = 0;
-  items.forEach(function(it){ bodyH += it.h || 0; });
-  const H = Math.max(1200, 300 + bodyH + 130);
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  ctx.direction = en ? 'ltr' : 'rtl';
-  ctx.textAlign = ALIGN;
-  ctx.fillStyle = '#F1F5F3'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#12805C'; ctx.fillRect(0, 0, W, 190);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 54px system-ui, sans-serif';
-  ctx.fillText(TR(receiptTitle()), X, 90);
-  ctx.font = '32px system-ui, sans-serif';
-  ctx.fillStyle = '#D8EFE6';
-  ctx.fillText(TR((opts && opts.subtitle) || ''), X, 145);
-  let y = 290;
-  items.forEach(function(it){
-    if(!it.t){ y += it.h || 0; return; }
-    ctx.fillStyle = it.color;
-    ctx.font = it.font;
-    y += it.h;
-    ctx.fillText(it.t, X, y - 14);
-  });
-  ctx.fillStyle = '#7C8882';
-  ctx.font = '28px system-ui, sans-serif';
-  ctx.fillText(TR(receiptSub()), X, H - 60);
+
+  /* صف الإجمالي */
+  if(doc.totals){
+    ctx.fillStyle = '#EAF4EF'; ctx.fillRect(PAD, y, CW, DOC_TOT);
+    ctx.strokeStyle = '#0D6A4B'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+    ctx.textAlign = align; ctx.fillStyle = '#15211B'; ctx.font = docFont(11.5, true);
+    ctx.fillText(stmtFit(ctx, doc.totals.label || '', CW * 0.55), en ? PAD + 7 : W - PAD - 7, y + 21);
+    (doc.totals.cells || []).forEach(function(cell){
+      const col = cols[cell.col] || {w: 0};
+      let acc = en ? PAD : W - PAD;
+      for(let i = 0; i < (cell.col || 0); i++){ const cc = cols[i] || {w: 0}; acc = en ? acc + cc.w : acc - cc.w; }
+      const left = en ? acc : acc - col.w;
+      ctx.textAlign = (cell.a === 'center') ? 'center' : align;
+      ctx.fillStyle = cell.c || '#15211B'; ctx.font = docFont(11.5, true);
+      const tx = (cell.a === 'center') ? left + col.w / 2 : (en ? left + 7 : left + col.w - 7);
+      docDrawNum(ctx, stmtFit(ctx, cell.t, col.w - 12), tx, y + 21);
+    });
+    y += DOC_TOT;
+  }
+
+  /* الملاحظات */
+  if(doc.note){
+    const ny = y + 14;
+    ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 1;
+    docRound(ctx, PAD, ny, CW, 52, 8); ctx.stroke();
+    ctx.textAlign = align; ctx.fillStyle = '#5F6B65'; ctx.font = docFont(9.5);
+    ctx.fillText(stmtL('ملاحظات', 'Notes'), en ? PAD + 12 : W - PAD - 12, ny + 18);
+    ctx.fillStyle = '#15211B'; ctx.font = docFont(11);
+    docWrap(ctx, doc.note, CW - 24, 2).forEach(function(ln, k){
+      ctx.fillText(ln, en ? PAD + 12 : W - PAD - 12, ny + 35 + k * 15);
+    });
+  }
+
+  /* التذييل */
+  ctx.strokeStyle = '#EDF2EF'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(PAD, H - 46); ctx.lineTo(W - PAD, H - 46); ctx.stroke();
+  ctx.fillStyle = '#7C8882'; ctx.font = docFont(9.5);
+  ctx.textAlign = align;
+  ctx.fillText(stmtL('من تطبيق كاش بوك', 'From the Cashbook app'), en ? PAD : W - PAD, H - 26);
+  ctx.textAlign = other;
+  ctx.fillText(opts.pageLabel || doc.pageLabel || '', en ? W - PAD : PAD, H - 26);
   return cv;
 }
-/* ---------- كشف الحساب: جدول برصيد بعد كل حركة، وإجماليات في صندوق ---------- */
+/* تصدير شاشة عامة: عنوان + الحقول + جدول البيان/القيمة + الإجمالي + التذييل */
+function shareCanvas(lines, opts){
+  opts = opts || {};
+  const en = stmtEn();
+  const today = isoOf(new Date());
+  const items = (lines || []).map(function(l){
+    return {label: String(l && l.label != null ? l.label : ''), value: String(l && l.value != null ? l.value : ''), color: (l && l.color) || ''};
+  });
+  const numOf = function(t){
+    const s = String(t == null ? '' : t).trim();
+    const m = s.match(/^([+\-\u2212]?\d[\d,]*(?:\.\d+)?)/);
+    if(!m) return null;
+    const rest = s.slice(m[1].length);
+    if(/\d/.test(rest)) return null;
+    return Number(m[1].replace(/[,\u2212]/g, function(ch){ return ch === '\u2212' ? '-' : ''; }));
+  };
+  const nums = items.map(function(it){ return numOf(it.value); });
+  const allNum = items.length > 0 && nums.every(function(n){ return n !== null; });
+  const rows = items.map(function(it, i){
+    const n = nums[i];
+    const signed = /^\s*[+\-\u2212]/.test(it.value);
+    const kind = (n === null || !signed) ? '' : (n < 0 ? 'out' : 'in');
+    const color = it.color || ((n !== null && signed) ? (n < 0 ? '#B3261E' : '#0F7A56') : '#15211B');
+    return {kind: kind, cells: [
+      {t: String(i + 1), c: '#93A19A', a: 'center', sz: 10, num: true, wrap: false},
+      {t: it.label, c: '#15211B', sz: 12},
+      {t: it.value, c: color, sz: 12, b: true, num: true, wrap: false}
+    ]};
+  });
+  const total = nums.reduce(function(a, n){ return a + (n || 0); }, 0);
+  const doc = {
+    title: opts.subtitle || stmtL('تصدير', 'Export'),
+    issued: stmtL('صادر بتاريخ ', 'Issued ') + fmtDate(today),
+    fields: [
+      {k: stmtL('الحساب', 'Account'), v: (state.profile && state.profile.name) ? state.profile.name : stmtL('الدفتر', 'Book')},
+      {k: stmtL('العملة', 'Currency'), v: curDisp(cur()) || '—'},
+      {k: stmtL('التاريخ', 'Date'), v: fmtDate(today)}
+    ],
+    cols: [
+      {head: ['#', '#'], w: 32, a: 'center'},
+      {head: ['البيان', 'Item'], w: 430, a: 'right'},
+      {head: ['القيمة', 'Value'], w: 264, a: 'right'}
+    ],
+    rows: rows,
+    totals: allNum ? {
+      label: stmtL('الإجمالي · ', 'Total · ') + items.length + ' ' + stmtL(items.length >= 3 && items.length <= 10 ? 'بنود' : 'بند', 'items'),
+      cells: [{col: 2, t: fmt(Math.abs(total)) === '0' ? '0' : (total < 0 ? '-' : '') + fmt(Math.abs(total)), c: total < 0 ? '#B3261E' : (total > 0 ? '#0F7A56' : '#15211B')}]
+    } : null,
+    note: ''
+  };
+  return docDraw(doc, {pageLabel: opts.pageLabel || '', minH: 560});
+}
+
 // a statement spec: the rows carry a running balance, and the totals come from the rows themselves
 function stmtSpec(o){
   o = o || {};
-  let __n = 0;
-  const rows = (o.rows || []).map(function(r, i){
-    const __sec = !!r.section;
-    if(!__sec) __n++;
+  const src = (o.rows || []).map(function(r){
     return {
-      n: __sec ? '' : __n,
       date: String(r.date || ''),
+      iso: String(r.iso || ''),
       note: String(r.note || ''),
       desc: String(r.desc || ''),
       cur: String(r.cur || ''),
@@ -5119,18 +5380,21 @@ function stmtSpec(o){
       out: Math.round((numv(r.out) || 0) * 100) / 100
     };
   });
-  // الرصيد يُحسب بالتاريخ تصاعديًا داخل كل قسم عملة، لا بترتيب العرض
-  const order = rows.map(function(r, i){ return i; });
+  // الترتيب زمني بتاريخ ISO داخل كل قسم عملة، والعرض يتبع نفس الترتيب حتى يتسلسل الرصيد
+  const order = src.map(function(r, i){ return i; });
   order.sort(function(a, b){
-    const A = rows[a], B = rows[b];
+    const A = src[a], B = src[b];
     if(A.sec !== B.sec) return A.sec - B.sec;
-    if(A.date === B.date) return a - b;
-    return A.date < B.date ? -1 : 1;
+    const ka = A.iso || A.date, kb = B.iso || B.date;
+    if(ka === kb) return a - b;
+    return ka < kb ? -1 : 1;
   });
-  let bal = 0;
-  order.forEach(function(i){
-    const r = rows[i];
-    if(r.section) bal = 0;
+  const rows = order.map(function(i){ return src[i]; });
+  let __n = 0, bal = 0;
+  rows.forEach(function(r){
+    if(r.section){ r.n = ''; bal = 0; return; }
+    __n++;
+    r.n = __n;
     bal = Math.round((bal + r.in - r.out) * 100) / 100;
     r.bal = bal;
   });
@@ -5158,13 +5422,13 @@ function stmtSpec(o){
   };
 }
 const STMT_COLS = [
-  {k:'n',    w: 54,  head:['رقم','No.']},
-  {k:'date', w: 142, head:['التاريخ','Date']},
-  {k:'note', w: 118, head:['ملحوظة','Note']},
-  {k:'desc', w: 96,  head:['وصف/فئة','Desc.']},
-  {k:'in',   w: 116, head:['مستلم','Received']},
-  {k:'out',  w: 116, head:['مدفوع','Paid']},
-  {k:'bal',  w: 186, head:['الرصيد','Balance']}
+  {k:'n',    w: 32,  head:['#','#'],            a:'center'},
+  {k:'date', w: 106, head:['التاريخ','Date'],    a:'right'},
+  {k:'note', w: 150, head:['البيان','Item'],     a:'right'},
+  {k:'desc', w: 88,  head:['ملاحظة','Note'],     a:'right'},
+  {k:'in',   w: 104, head:['وارد','In'],         a:'right'},
+  {k:'out',  w: 104, head:['صادر','Out'],        a:'right'},
+  {k:'bal',  w: 142, head:['الرصيد','Balance'],  a:'right'}
 ];
 function stmtEn(){ try{ return !!(window.__lang && window.__lang() === 'en'); }catch(e){ return false; } }
 function stmtL(a, b){ return stmtEn() ? b : a; }
@@ -5184,148 +5448,75 @@ function stmtCellText(r, k, cur){
   if(k === 'bal') return fmt(r.bal);
   return '';
 }
-// one page of the statement, drawn on a clean white sheet like a cash book
+// one page of the statement, drawn like the official sheet: green band, info row, ruled table, totals box
 function stmtCanvas(spec, rows, opts){
   opts = opts || {};
   const en = stmtEn();
-  const W = 900, PAD = 40;
-  const titleFont = 'bold 42px system-ui, sans-serif';
-  const subFont = '26px system-ui, sans-serif';
-  const headFont = 'bold 21px system-ui, sans-serif';
-  const cellFont = '22px system-ui, sans-serif';
-  const totLines = opts.totals ? Math.max(3, ((spec.per && spec.per.length) || 1) * 3) : 0;
-  let __curHdrPre = '';
-  try{
-    const __cs = Array.from(new Set((rows || []).map(function(r){ return r && r.cur; }).filter(function(x){ return !!x; })));
-    if(__cs.length === 1) __curHdrPre = String(__cs[0]);
-  }catch(e){}
-  const rowH = 46, headH = 50, titleH = __curHdrPre ? 202 : 168, totH = opts.totals ? (110 + totLines * 48) : 0, footH = 92;
-  const H = titleH + headH + Math.max(rows.length, 1) * rowH + totH + footH;
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  ctx.direction = en ? 'ltr' : 'rtl';
-  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-  let __curHdr = '';
-  try{
-    const __curs = Array.from(new Set((rows || []).map(function(r){ return r && r.cur; }).filter(function(x){ return !!x; })));
-    if(__curs.length === 1) __curHdr = String(__curs[0]);
-  }catch(e){}
-  const anchorX = en ? PAD : W - PAD;
-  const align = en ? 'left' : 'right';
-  ctx.textAlign = align;
-  ctx.fillStyle = '#15211B'; ctx.font = titleFont;
-  ctx.fillText(stmtFit(ctx, spec.name || stmtL('كشف حساب','Statement'), W - PAD * 2), anchorX, 80);
-  ctx.fillStyle = '#7C8882'; ctx.font = subFont;
-  ctx.fillText(stmtFit(ctx, spec.date || '', W - PAD * 2), anchorX, 124);
-  if(__curHdr){
-    ctx.fillStyle = '#3E4A45'; ctx.font = 'bold 24px system-ui, sans-serif';
-    ctx.fillText(stmtFit(ctx, stmtL('العملة: ','Currency: ') + curDisp(__curHdr), W - PAD * 2), anchorX, 158);
-  }
-  ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 2;
-  const __sepY = titleH - 22;
-  ctx.beginPath(); ctx.moveTo(PAD, __sepY); ctx.lineTo(W - PAD, __sepY); ctx.stroke();
-  // every cell is placed from its own left edge, so nothing runs off the sheet
-  function cellLeft(x, w){ return en ? x : x - w; }
-  let x = en ? PAD : W - PAD;
-  ctx.font = headFont;
-  ctx.font = 'bold 16px system-ui, sans-serif';
-  STMT_COLS.forEach(function(c){
-    const L = cellLeft(x, c.w);
-    ctx.textAlign = c.k === 'n' ? 'center' : (en ? 'left' : 'right');
-    ctx.fillStyle = '#7C8882';
-    const tx = c.k === 'n' ? L + c.w / 2 : (en ? L + 10 : L + c.w - 10);
-    let __head = stmtL(c.head[0], c.head[1]);
-    let __fs = 16;
-    ctx.font = 'bold ' + __fs + 'px system-ui, sans-serif';
-    while(__fs > 11 && ctx.measureText(__head).width > (c.w - 12)){ __fs -= 1; ctx.font = 'bold ' + __fs + 'px system-ui, sans-serif'; }
-    ctx.fillText(stmtFit(ctx, __head, c.w - 12), tx, titleH + 32);
-    x = en ? x + c.w : x - c.w;
+  const today = isoOf(new Date());
+  const curTxt = (function(){
+    try{
+      const cs = Array.from(new Set((spec.rows || []).map(function(r){ return r && r.cur; }).filter(function(x){ return !!x; })));
+      if(cs.length === 1) return curDisp(cs[0]);
+      if(cs.length > 1) return cs.map(function(c){ return curDisp(c); }).join(' · ');
+    }catch(e){}
+    return curDisp(spec.cur || '');
+  })();
+  const tin = (spec.totalIn != null ? spec.totalIn : spec.tin) || 0;
+  const tout = (spec.totalOut != null ? spec.totalOut : spec.tout) || 0;
+  const tnet = (spec.totalNet != null ? spec.totalNet : spec.net) || 0;
+  const openBal = Math.round((tnet - (tin - tout)) * 100) / 100;
+  const cnt = (spec.rows || []).filter(function(r){ return r && !r.section; }).length;
+  const cards = [
+    {k: stmtL('رصيد افتتاحي', 'Opening'), v: fmt(openBal), c: '#15211B'},
+    {k: stmtL('إجمالي الوارد', 'Total in'), v: '+' + fmt(tin), c: '#0F7A56'},
+    {k: stmtL('إجمالي الصادر', 'Total out'), v: '-' + fmt(tout), c: '#B3261E'},
+    {k: stmtL('الرصيد الختامي', 'Closing'), v: fmt(tnet) + (spec.cur ? ' ' + curDisp(spec.cur) : ''), c: '#15211B'}
+  ];
+  const body = (rows || []).map(function(r){
+    if(r && r.section) return {section: true, label: r.note || '', cells: []};
+    const kind = (r.in && !r.out) ? 'in' : ((r.out && !r.in) ? 'out' : '');
+    return {
+      kind: kind,
+      cells: [
+        {t: String(r.n == null ? '' : r.n), c: '#93A19A', a: 'center', sz: 10, num: true, wrap: false},
+        {t: r.date || '', c: '#3A4741', sz: 11.5},
+        {t: r.note || '', c: '#15211B', sz: 11.5},
+        {t: r.desc || '', c: '#5F6B65', sz: 11},
+        {t: r.in ? fmt(r.in) : '', c: '#0F7A56', b: true, sz: 11.5, num: true, wrap: false},
+        {t: r.out ? fmt(r.out) : '', c: '#B3261E', b: true, sz: 11.5, num: true, wrap: false},
+        {t: (r.bal == null ? '' : fmt(r.bal)), c: (r.bal < 0 ? '#B3261E' : '#15211B'), b: true, sz: 11.5, num: true, wrap: false}
+      ]
+    };
   });
-  ctx.strokeStyle = '#E6ECE9'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(PAD, titleH + headH - 8); ctx.lineTo(W - PAD, titleH + headH - 8); ctx.stroke();
-  let y = titleH + headH + 32;
-  rows.forEach(function(r, i){
-    if(i % 2 === 1){ ctx.fillStyle = '#F7FAF9'; ctx.fillRect(PAD, y - 28, W - PAD * 2, rowH); }
-    if(r && r.section){
-      // a currency section head: draw it across the whole table so it is never cut
-      ctx.textAlign = en ? 'left' : 'right';
-      ctx.fillStyle = '#15211B';
-      ctx.font = 'bold 22px system-ui, sans-serif';
-      const tx0 = en ? PAD : W - PAD;
-      ctx.fillText(stmtFit(ctx, r.note || '', W - PAD * 2), tx0, y);
-      ctx.font = cellFont;
-      y += rowH;
-      return;
-    }
-    let xx = en ? PAD : W - PAD;
-    ctx.font = cellFont;
-    STMT_COLS.forEach(function(c){
-      const L = cellLeft(xx, c.w);
-      const val = stmtCellText(r, c.k, spec.cur);
-      ctx.textAlign = c.k === 'n' ? 'center' : (en ? 'left' : 'right');
-      let color = '#15211B';
-      if(c.k === 'in') color = '#12805C';
-      if(c.k === 'out') color = '#D2402F';
-      if(c.k === 'bal') color = r.bal < 0 ? '#D2402F' : '#15211B';
-      ctx.fillStyle = color;
-      const tx = c.k === 'n' ? L + c.w / 2 : (en ? L + 10 : L + c.w - 10);
-      let __cf = 22;
-      const __isNum = /^[-\d.,]+$/.test(String(val));
-      const __dirSave = ctx.direction;
-      if(__isNum) ctx.direction = 'ltr';
-      ctx.font = __cf + 'px system-ui, sans-serif';
-      while(__cf > 11 && ctx.measureText(val).width > (c.w - 12)){ __cf -= 1; ctx.font = __cf + 'px system-ui, sans-serif'; }
-      ctx.fillText(stmtFit(ctx, val, c.w - 12), tx, y);
-      ctx.direction = __dirSave;
-      ctx.font = cellFont;
-      xx = en ? xx + c.w : xx - c.w;
-    });
-    y += rowH;
-  });
-  if(!rows.length){
-    ctx.textAlign = 'center'; ctx.fillStyle = '#7C8882'; ctx.font = cellFont;
-    ctx.fillText(stmtL('لا توجد حركات','No transactions'), W / 2, y);
-  }
-  if(opts.totals){
-    const bx = PAD + 40, bw = W - PAD * 2 - 80, by = H - footH - totH + 36, bh = totH - 70;
-    ctx.strokeStyle = '#DCE6E2'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 14); else ctx.rect(bx, by, bw, bh);
-    ctx.stroke();
-    const perList = (spec.per && spec.per.length) ? spec.per : [{cur: spec.cur, in: spec.totalIn, out: spec.totalOut, net: spec.totalNet}];
-    const rowsT = [];
-    perList.forEach(function(pp){
-      const tag = pp.cur ? ' ' + curDisp(pp.cur) : '';
-      rowsT.push({t: stmtL('مستلم إجمالي','Total received') + tag, v: fmt(pp.in) + tag, c: '#12805C'});
-      rowsT.push({t: stmtL('مدفوع إجمالي','Total paid') + tag, v: fmt(pp.out) + tag, c: '#D2402F'});
-      rowsT.push({t: stmtL('الرصيد','Balance') + tag, v: fmt(pp.net) + tag, c: pp.net < 0 ? '#D2402F' : '#15211B'});
-    });
-    rowsT.forEach(function(ln, i){
-      const ly = by + 52 + i * 48;
-      ctx.font = '26px system-ui, sans-serif';
-      ctx.textAlign = en ? 'left' : 'right';
-      ctx.fillStyle = '#4A564F';
-      ctx.fillText(ln.t, en ? bx + 24 : bx + bw - 24, ly);
-      ctx.font = 'bold 28px system-ui, sans-serif';
-      ctx.textAlign = en ? 'right' : 'left';
-      ctx.fillStyle = ln.c;
-      ctx.direction = 'ltr';
-      ctx.fillText(ln.v, en ? bx + bw - 24 : bx + 24, ly);
-      ctx.direction = en ? 'ltr' : 'rtl';
-    });
-  }
-  ctx.font = '22px system-ui, sans-serif';
-  ctx.textAlign = align;
-  ctx.fillStyle = '#A9B4AE';
-  ctx.fillText(stmtL('من تطبيق كاش بوك','From the Cashbook app') + (opts.pageLabel ? ' · ' + opts.pageLabel : ''), anchorX, H - 36);
-  return cv;
+  const doc = {
+    title: stmtL('كشف حساب', 'Statement'),
+    issued: stmtL('صادر بتاريخ ', 'Issued ') + fmtDate(today),
+    fields: [
+      {k: stmtL('الحساب', 'Account'), v: spec.name || '—'},
+      {k: stmtL('العملة', 'Currency'), v: curTxt || '—'},
+      {k: stmtL('الفترة', 'Period'), v: spec.date || '—'}
+    ],
+    cards: cards,
+    cols: STMT_COLS,
+    rows: body,
+    totals: opts.totals ? {
+      label: stmtL('الإجمالي · ', 'Total · ') + cnt + ' ' + stmtL('حركة', 'rows'),
+      cells: [
+        {col: 4, t: fmt(tin), c: '#0F7A56'},
+        {col: 5, t: fmt(tout), c: '#B3261E'},
+        {col: 6, t: fmt(tnet), c: tnet < 0 ? '#B3261E' : '#15211B'}
+      ]
+    } : null,
+    note: ''
+  };
+  return docDraw(doc, {pageLabel: opts.pageLabel || ''});
 }
 
 function stmtPages(spec, perPage){
-  const per = perPage || 14;
-  const pages = [];
-  for(let i = 0; i < spec.rows.length; i += per) pages.push(spec.rows.slice(i, i + per));
+  const per = perPage || 27;
+  const rows = (spec && spec.rows) ? spec.rows : [];
+  let pages = [];
+  for(let i = 0; i < rows.length; i += per) pages.push(rows.slice(i, i + per));
   if(!pages.length) pages = [[]];
   return pages;
 }
@@ -5354,7 +5545,7 @@ async function stmtSharePdf(spec, baseName, perPage){
   if(nativeExportReady()){
     try{
       const r = await exportViaNative(blob, fileName, 'application/pdf');
-      if(r && r.ok){ toast('تم حفظ ملف PDF في التنزيلات'); return true; }
+      if(r && r.ok){ toast('اختر مكان حفظ الملف أو إرساله'); return true; }
       toast('تعذر حفظ ملف PDF' + exportErrText(r && r.error));
       return false;
     }catch(e){ toast('تعذر حفظ ملف PDF'); return false; }
@@ -5417,6 +5608,7 @@ function arrearsSpec(){
   const mapped = rows.map(function(r){
     return {
       date: r.nextDue ? fmtDate(r.nextDue) : '',
+      iso: r.nextDue || '',
       note: [r.store, r.rep].filter(function(x){ return !!x; }).join(' · '),
       desc: r.item || '',
       in: 0, out: numv(r.due) || 0,
@@ -5445,7 +5637,7 @@ function clientSpec(q, t){
       const isOp = r.kind === 'عملية';
       const paid = isOp && r.amount > 0 ? r.amount : 0;
       const owed = isOp ? (r.amount < 0 ? -r.amount : 0) : (r.amount > 0 ? r.amount : 0);
-      rows.push({date: d, note: r.label || '', desc: kind, in: paid, out: owed, cur: c, sec: si});
+      rows.push({date: d, iso: r.date || '', note: r.label || '', desc: kind, in: paid, out: owed, cur: c, sec: si});
     });
   });
   return stmtSpec({
@@ -5467,12 +5659,12 @@ function opsSpec(){
   keys.forEach(function(c, si){
     if(keys.length > 1) rows.push({date:'', note: stmtL('عملة','Currency') + ': ' + curDisp(c), desc:'', in:0, out:0, cur:c, sec:si, section:true});
     groups[c].slice().sort(function(a, b){ const da = opDateISO(a), db = opDateISO(b); return da === db ? 0 : (da < db ? -1 : 1); }).forEach(function(o){
-      rows.push({date: stmtEn() ? fmtDateEN(opDateISO(o)) : dateLabel(o), note: o.label || '', desc: o.src || o.cat || '', in: o.amount > 0 ? o.amount : 0, out: o.amount < 0 ? -o.amount : 0, cur: c, sec: si});
+      rows.push({date: stmtEn() ? fmtDateEN(opDateISO(o)) : dateLabel(o), iso: opDateISO(o), note: o.label || '', desc: o.src || o.cat || '', in: o.amount > 0 ? o.amount : 0, out: o.amount < 0 ? -o.amount : 0, cur: c, sec: si});
     });
   });
   return stmtSpec({
     name: (state.profile && state.profile.name) ? state.profile.name : stmtL('كشف حساب', 'Statement'),
-    date: r.from + ' — ' + r.to,
+    date: fmtDate(r.from) + ' — ' + fmtDate(r.to),
     cur: keys.length === 1 ? curDisp(keys[0]) : '',
     rows: rows
   });
@@ -5501,6 +5693,7 @@ function amanaSpec(a){
     const m = x.m;
     return {
       date: m.date ? fmtDate(m.date) : '',
+      iso: m.date || '',
       note: m.note || '',
       desc: m.kind === 'in' ? stmtL('مستلم', 'Received') : stmtL('مدفوع', 'Paid'),
       in: m.kind === 'in' ? numv(m.amount) || 0 : 0,
@@ -5565,7 +5758,7 @@ async function shareCanvasFile(cv, name){
   if(nativeExportReady()){
     try{
       const r = await exportViaNative(blob, name, 'image/png');
-      if(r && r.ok){ toast('تم حفظ الصورة في التنزيلات'); return true; }
+      if(r && r.ok){ toast('اختر مكان حفظ الصورة أو إرسالها'); return true; }
       toast('تعذر حفظ الصورة' + exportErrText(r && r.error));
       return false;
     }catch(e){ toast('تعذر حفظ الصورة'); return false; }
@@ -5651,10 +5844,10 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.119';
-/* PLAY_BUILD is switched on only in the Google Play build: the store forbids
+const APP_VERSION = '1.0.124';
+/* PLAY_BUILD is detected from the installer (com.android.vending) inside the Android shell: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
-const PLAY_BUILD = false;
+const PLAY_BUILD = !!(window.CashbookApp && typeof window.CashbookApp.fromPlay === 'function' && window.CashbookApp.fromPlay());
 const UPDATE_JSON = 'https://tournament-organizer-app.github.io/cashbook/version.json';
 let upd = {state:'idle', latest:'', note:'', url:''};   // idle | checking | latest | new | err
 
@@ -5857,7 +6050,6 @@ function screenSettings(){
   return `
     ${header('الإعدادات')}
     <div class="screen">
-      <div class="note">كل الإعدادات اختيارية. الاسم يظهر في التحية على الرئيسية، والعملة تظهر بجانب الأرقام المهمة.</div>
       <div class="card">
         <div class="card-title"><span>${TRX('حجم الخط')}</span><span class="card-sub">${Math.round(fontScale() * 100)}%</span></div>
         <div class="chips" style="margin-top:10px;">
@@ -5865,18 +6057,15 @@ function screenSettings(){
             return `<button class="chip ${Math.abs(fontScale() - o[0]) < 0.01 ? 'sel' : ''}" onclick="setFontScale(${o[0]})">${TRX(o[1])}</button>`;
           }).join('')}
         </div>
-        <div class="card-sub" style="margin-top:8px;">${TRX('التطبيق يحترم حجم خط الهاتف، ويمكنك تكبيره من هنا أيضًا.')}</div>
       </div>
       <div class="card">
         <div class="card-title"><span>اسمك</span></div>
         <div class="field" style="margin-top:8px;"><input id="st-name" value="${esc(p.name||'')}" placeholder="مثال: أواب" oninput="setProfileQuiet({name:this.value})"></div>
-        <div class="card-sub">${p.name ? 'أهلاً ' + esc(p.name) + ' — يُستخدم في التحية.' : 'إذا كتبت اسمك سيظهر «أهلاً …» على الرئيسية.'}</div>
       </div>
       <div class="card">
         <div class="card-title"><span>العملة</span><span class="card-sub">${p.currency ? curDisp(p.currency) : 'لم تُحدَّد'}</span></div>
         <div class="field" style="margin-top:10px;"><label>اسم العملة:</label><input id="st-curname" placeholder="مثال: جنيه" value="${esc(p.currencyName||'')}" oninput="setProfileQuiet({currencyName:this.value.trim()})"></div>
         <div class="field" style="margin-top:10px;"><label>رمز العملة:</label><input id="st-cur" placeholder="مثال: ج.س" value="${esc(p.currency||'')}" oninput="setProfileQuiet({currency:this.value.trim()})"></div>
-        <div class="card-sub" style="margin-top:8px;">اختر عملتك بحرية: الاسم والرمز. تُطبَّق على كل الشاشات والصور المشتركة، وتستطيع تغييرها في أي وقت.</div>
         <div class="chips" style="margin-top:10px;">${curChips}</div>
       </div>
       <div class="card">
@@ -6342,7 +6531,7 @@ function exportBackup(){
   const blob = new Blob([data], {type:'application/json'});
   if(nativeExportReady()){
     exportViaNative(blob, name, 'application/json').then(function(r){
-      if(r && r.ok){ done(); toast('تم حفظ النسخة في التنزيلات'); }
+      if(r && r.ok){ done(); toast('اختر مكان حفظ النسخة أو إرسالها'); }
       else { toast('تعذر حفظ النسخة' + exportErrText(r && r.error)); }
     }).catch(function(){ toast('تعذر حفظ النسخة'); });
     return;
@@ -7590,6 +7779,8 @@ async function cloudLoadRole(){
     try{ localStorage.setItem('cashbook_owner', role === 'owner' ? '1' : '0'); }catch(e){}
     state.cloudPlan = p.plan || 'free';
     state.cloudPlanEnd = p.expires_at || '';
+    try{ saveState(); }catch(e){}
+    try{ if(lockedSection() !== '' || planActive()) render(); }catch(e){}
     return role;
   }catch(e){ return ''; }
 }
@@ -7852,12 +8043,102 @@ async function cloudSyncNow(){
   catch(e){ toast('تعذّرت المزامنة الآن'); }
   cloudBusy = false; render();
 }
+const PLANS = [
+  {code:'m1',   name:'شهر',        days:30},
+  {code:'m3',   name:'٣ شهور',     days:90},
+  {code:'m6',   name:'٦ شهور',     days:180},
+  {code:'y1',   name:'سنة',        days:365},
+  {code:'life', name:'مدى الحياة', days:0}
+];
+function planName(code){
+  const p = PLANS.filter(function(x){ return x.code === code; })[0];
+  if(p) return p.name;
+  const c = String(code || '');
+  if(!c || c === 'free') return 'مجانية';
+  return c;
+}
 function planLabel(){
   if(state.cloudRole === 'owner' || isOwner()) return 'المالك';
-  const p = String(state.cloudPlan || 'free');
-  if(p === 'free' || p === '') return 'مجانية';
-  if(p === 'pro' || p === 'paid') return 'مدفوعة';
-  return p;
+  return planName(state.cloudPlan);
+}
+function planActive(){
+  try{
+    if(state.cloudRole === 'owner' || isOwner()) return true;
+    const p = String(state.cloudPlan || 'free');
+    if(!p || p === 'free') return false;
+    const end = state.cloudPlanEnd ? Date.parse(String(state.cloudPlanEnd)) : 0;
+    if(!end) return true;
+    return end > Date.now();
+  }catch(e){ return false; }
+}
+function lockedSection(){
+  try{
+    if(planActive()) return '';
+    const h = String(location.hash || '').split('?')[0];
+    if(repRole === 'rep') return 'rep';
+    if(h === '#/reps' || h.indexOf('#/rep/') === 0) return 'rep';
+    if(state.side === 'merchant') return 'merchant';
+  }catch(e){}
+  return '';
+}
+function currentUid(){
+  const s = sessGet();
+  return (s && s.user && s.user.id) || '';
+}
+function copyText(t){
+  const v = String(t || '');
+  if(!v) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(function(){ toast('تم نسخ المعرّف'); }, function(){ copyTextFallback(v); });
+      return;
+    }
+  }catch(e){}
+  copyTextFallback(v);
+}
+function copyTextFallback(v){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = v; ta.setAttribute('readonly', '1');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? 'تم نسخ المعرّف' : 'تعذّر النسخ، انسخه يدويًا');
+  }catch(e){ toast('تعذّر النسخ، انسخه يدويًا'); }
+}
+function copyUserId(){ copyText(currentUid()); }
+function uidCardHTML(){
+  const uid = currentUid();
+  if(!uid){
+    return `<div class="card">
+      <div class="card-title"><span>معرّف المستخدم</span></div>
+      <div class="card-sub" style="margin-top:6px;">سجّل الدخول بحسابك ليظهر معرّفك، وتستخدمه لتفعيل الأقسام على حسابك.</div>
+      <button class="btn" style="margin-top:10px;" onclick="go('#/account')">الحساب والمزامنة</button>
+    </div>`;
+  }
+  return `<div class="card">
+    <div class="card-title"><span>معرّف المستخدم</span><span class="card-sub">اضغط للنسخ</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+      <div dir="ltr" style="flex:1;min-width:0;font-size:11px;font-weight:700;letter-spacing:0;overflow-wrap:anywhere;background:var(--green-soft);border-radius:10px;padding:9px 10px;">${esc(uid)}</div>
+      <button class="mini solid" onclick="copyUserId()">نسخ</button>
+    </div>
+  </div>`;
+}
+function screenLocked(){
+  const sec = lockedSection();
+  const name = sec === 'rep' ? 'مندوب' : 'تاجر';
+  return `${header('قسم غير مفعّل')}
+  <div class="screen">
+    <div class="card">
+      <div class="card-title"><span>تبويب «${name}» غير مفعّل</span></div>
+      <div class="card-sub" style="margin-top:8px;">تبويب «شخصي» مفتوح لك بالكامل. تبويبا «تاجر» و«مندوب» يحتاجان تفعيلًا على حسابك.</div>
+    </div>
+    ${uidCardHTML()}
+    <button class="btn" style="margin-top:10px;" onclick="setSide('personal')">الانتقال إلى شخصي</button>
+  </div>
+  ${bnav('home')}`;
 }
 function screenAccount(){
   const s = sessGet();
@@ -7894,12 +8175,12 @@ function screenAccount(){
       <button class="btn" style="background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);margin-top:8px;" onclick="cloudSignOut()">تسجيل الخروج</button>
       <button class="btn" style="background:var(--red-soft);color:var(--red);box-shadow:none;margin-top:8px;" onclick="openDeleteAccount()">حذف الحساب</button>
       ${delAccBlockHTML()}
-    </div>`;
+    </div>
+    ${uidCardHTML()}`;
   }
   return `${header('الحساب والمزامنة')}
     <div class="screen">
       ${inner}
-      ${plansCardHTML()}
       <div class="card">
         <div class="card-title"><span>النسخة الاحتياطية</span><span class="card-sub">فتح</span></div>
         <div class="card-sub" style="margin-top:6px;">نسخة ملف تحفظها عندك، تعمل بدون إنترنت.</div>
@@ -8100,27 +8381,11 @@ function announceBannerHTML(){
     <div class="card-sub" style="margin-top:6px;white-space:pre-wrap;">${esc(c.texts.announceBody)}</div>
   </div>`;
 }
-function plansCardHTML(){
-  const c = appCfg();
-  if(!c.toggles.showPlans) return '';
-  const rows = (c.plans||[]).map(function(p){
-    return `<div class="bank-row"><span class="b-name">${esc(p.name)}<div class="a-date">${esc(p.period)}${p.note?(' · '+esc(p.note)):''}</div></span><span class="b-bal">${esc(String(p.price))}</span></div>`;
-  }).join('');
-  return `<div class="card">
-    <div class="card-title"><span>الباقات</span><span class="card-sub">${esc(planLabel())}</span></div>
-    ${c.texts.plansIntro ? `<div class="card-sub" style="margin-top:6px;">${esc(c.texts.plansIntro)}</div>` : ''}
-    <div style="margin-top:8px;">${rows || '<div class="card-sub">لا توجد باقات معروضة الآن.</div>'}</div>
-    ${c.texts.support ? `<div class="card-sub" style="margin-top:10px;">للاشتراك: ${esc(c.texts.support)}</div>` : ''}
-  </div>`;
-}
 function showPanelForm(){ cfgForm = JSON.parse(JSON.stringify(appCfg())); cfgMsg=''; render(); }
 function cfgCloseForm(){ cfgForm = null; cfgMsg=''; render(); }
 function cfgText(k,v){ if(cfgForm) cfgForm.texts[k] = v; }
 function cfgTog(k){ if(cfgForm){ cfgForm.toggles[k] = !cfgForm.toggles[k]; render(); } }
 function cfgTrial(v){ if(cfgForm) cfgForm.trialDays = numv(v); }
-function cfgPlanField(i,k,v){ if(cfgForm && cfgForm.plans[i]) cfgForm.plans[i][k] = v; }
-function cfgPlanAdd(){ if(cfgForm){ cfgForm.plans.push({id:'p'+Date.now()+Math.floor(Math.random()*1000)+Math.floor(Math.random()*1000), name:'', price:'', period:'شهري', note:''}); render(); } }
-function cfgPlanDel(i){ if(cfgForm){ cfgForm.plans.splice(i,1); render(); } }
 async function saveAppConfig(){
   if(!cfgForm) return;
   if(!sessGet()){ cfgMsg = 'سجّل الدخول بحساب المالك من شاشة «الحساب والمزامنة» أولًا'; render(); return; }
@@ -8150,17 +8415,33 @@ async function saveAppConfig(){
   }catch(e){ cfgMsg = 'تعذّر الحفظ الآن'; }
   cfgBusy = false; render();
 }
-let userPlanForm = {email:'', plan:'', days:'30', msg:''};
+let userPlanForm = {key:'', plan:'m1', days:30, msg:''};
 async function applyUserPlan(){
-  const email = String(userPlanForm.email||'').trim();
-  if(!email){ userPlanForm.msg = 'اختر مستخدمًا أولًا'; render(); return; }
+  const key = String(userPlanForm.key || '').trim();
+  if(!key){ userPlanForm.msg = 'اختر مستخدمًا أو الصق المعرّف أولًا'; render(); return; }
   if(!sessGet()){ userPlanForm.msg = 'سجّل الدخول بحساب المالك أولًا'; render(); return; }
+  const pl = PLANS.filter(function(x){ return x.code === userPlanForm.plan; })[0] || PLANS[0];
   userPlanForm.msg = 'جارٍ التطبيق…'; render();
   try{
-    const r = await cloudFetch('/rest/v1/rpc/set_user_plan', {method:'POST', headers: cloudHdr(), body: JSON.stringify({p_email: email, p_plan: String(userPlanForm.plan||'').trim() || 'free', p_days: numv(userPlanForm.days)})});
+    const r = await cloudFetch('/rest/v1/rpc/set_user_plan', {method:'POST', headers: cloudHdr(), body: JSON.stringify({p_email: key, p_plan: pl.code, p_days: pl.days})});
     const j = await r.json().catch(function(){ return null; });
-    if(r.ok && j && j.ok){ userPlanForm.msg = 'تم تحديث الخطة'; loadOwner(); }
-    else { userPlanForm.msg = (j && j.error === 'not_owner') ? 'هذه العملية للمالك فقط' : 'تعذّر التحديث — تأكد من تنفيذ ملف SQL الخاص باللوحة'; }
+    if(r.ok && j && j.ok){ userPlanForm.msg = 'تم منح «' + pl.name + '»'; loadOwner(); }
+    else if(j && j.error === 'not_owner'){ userPlanForm.msg = 'هذه العملية للمالك فقط'; }
+    else if(j && j.error === 'no_user'){ userPlanForm.msg = 'لا يوجد مستخدم بهذا المعرّف'; }
+    else { userPlanForm.msg = 'تعذّر التحديث الآن'; }
+  }catch(e){ userPlanForm.msg = 'تعذّر التحديث الآن'; }
+  render();
+}
+async function clearUserPlan(){
+  const key = String(userPlanForm.key || '').trim();
+  if(!key){ userPlanForm.msg = 'اختر مستخدمًا أو الصق المعرّف أولًا'; render(); return; }
+  if(!sessGet()){ userPlanForm.msg = 'سجّل الدخول بحساب المالك أولًا'; render(); return; }
+  userPlanForm.msg = 'جارٍ الإرجاع…'; render();
+  try{
+    const r = await cloudFetch('/rest/v1/rpc/set_user_plan', {method:'POST', headers: cloudHdr(), body: JSON.stringify({p_email: key, p_plan: 'free', p_days: 0})});
+    const j = await r.json().catch(function(){ return null; });
+    userPlanForm.msg = (r.ok && j && j.ok) ? 'أُرجِع الحساب إلى المجانية' : 'تعذّر التحديث الآن';
+    if(r.ok && j && j.ok) loadOwner();
   }catch(e){ userPlanForm.msg = 'تعذّر التحديث الآن'; }
   render();
 }
@@ -8168,67 +8449,66 @@ function screenPanel(){
   const c = cfgForm || appCfg();
   const o = ownerOverview;
   const users = (o && o.list) || [];
-  const planRows = (c.plans||[]).map(function(p,i){
+  const userRows = users.map(function(u){
+    const uid = String(u.user_id || '');
+    const plan = planName(u.plan);
+    const end = u.expires_at ? ('حتى ' + fmtDate(String(u.expires_at).slice(0,10))) : (u.plan && u.plan !== 'free' ? 'بلا نهاية' : '');
     return `<div style="padding:10px 0;border-top:1px solid var(--border);">
-      <div class="field"><label>اسم الباقة</label><input value="${esc(p.name)}" oninput="cfgPlanField(${i},'name',this.value)" aria-label="اسم الباقة"></div>
-      <div class="field"><label>السعر</label><input data-money="1" inputmode="decimal" value="${esc(String(p.price))}" oninput="cfgPlanField(${i},'price',this.value)" aria-label="السعر"></div>
-      <div class="field"><label>المدة</label><input placeholder="شهري، سنوي، دائم" value="${esc(p.period)}" oninput="cfgPlanField(${i},'period',this.value)"></div>
-      <div class="field"><label>ملاحظة (اختياري)</label><input value="${esc(p.note)}" oninput="cfgPlanField(${i},'note',this.value)" aria-label="ملاحظة (اختياري)"></div>
-      <button class="mini ghost" style="margin-top:8px;color:var(--red);" onclick="cfgPlanDel(${i})">حذف الباقة</button>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+        <span style="font-weight:700;font-size:13px;">${esc(u.email || '—')}</span>
+        <span class="card-sub">${esc(plan)}${end ? ' · ' + esc(end) : ''}</span>
+      </div>
+      ${uid ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+        <div dir="ltr" style="flex:1;min-width:0;font-size:10px;overflow-wrap:anywhere;background:var(--green-soft);border-radius:8px;padding:6px 8px;">${esc(uid)}</div>
+        <button class="mini ghost" onclick="copyText('${esc(uid)}')">نسخ</button>
+        <button class="mini" onclick="userPlanForm.key='${esc(uid)}';render()">اختيار</button>
+      </div>` : ''}
     </div>`;
   }).join('');
-  const userRows = users.map(function(u){
-    return `<div class="restore-line" style="cursor:pointer;" onclick="userPlanForm.email='${esc(String(u.email||'').replace(/'/g,''))}';render()">
-        <span>${esc(u.email||'—')}</span>
-        <span class="card-sub">${esc(u.plan||'free')}${u.expires_at?(' · حتى '+fmtDate(String(u.expires_at).slice(0,10))):''}</span>
-      </div>`;
+  const planChips = PLANS.map(function(pl){
+    const sel = userPlanForm.plan === pl.code;
+    return `<button class="chip ${sel?'sel':''}" onclick="userPlanForm.plan='${pl.code}';render()">${esc(pl.name)}</button>`;
   }).join('');
   return `${header('لوحة التحكم')}
   <div class="screen">
-    <div class="note">كل ما تحفظه هنا يصل لكل المستخدمين عند فتح التطبيق، بدون نسخة جديدة. الحفظ يحتاج تسجيل الدخول بحساب المالك.</div>
-    ${cfgForm ? '' : `<button class="btn" onclick="showPanelForm()">تعديل الإعدادات</button>`}
+    <div class="note">تفعيل الأقسام والإعلان للمستخدمين، بدون نسخة جديدة. الحفظ يحتاج تسجيل الدخول بحساب المالك.</div>
+    ${cfgForm ? '' : `<button class="btn" onclick="showPanelForm()">تعديل الإعلان</button>`}
     ${cfgMsg ? `<div class="card"><div class="card-sub" style="color:var(--red);font-weight:700;">${esc(cfgMsg)}</div></div>` : ''}
     <div class="card">
-      <div class="card-title"><span>الباقات والأسعار</span><span class="card-sub">${(c.plans||[]).length}</span></div>
-      ${cfgForm ? `${planRows || '<div class="card-sub" style="margin-top:8px;">لا توجد باقات.</div>'}
-        <button class="mini ghost" style="margin-top:10px;" onclick="cfgPlanAdd()">+ باقة</button>`
-      : `<div style="margin-top:8px;">${(c.plans||[]).map(p=>`<div class="bank-row"><span class="b-name">${esc(p.name)}</span><span class="b-bal">${esc(String(p.price))} · ${esc(p.period)}</span></div>`).join('') || '<div class="card-sub">لا توجد باقات معروضة.</div>'}</div>`}
+      <div class="card-title"><span>تفعيل الأقسام</span><span class="card-sub">${esc(planName(userPlanForm.plan))}</span></div>
+      <div class="card-sub" style="margin-top:6px;">اختر المستخدم أو الصق معرّفه، ثم اختر المدة.</div>
+      <div class="field" style="margin-top:10px;"><label>معرّف المستخدم أو البريد</label><input id="up-key" dir="ltr" value="${esc(userPlanForm.key)}" placeholder="الصق المعرّف أو البريد" oninput="userPlanForm.key=this.value"></div>
+      <div class="chips" style="margin-top:8px;">${planChips}</div>
+      <div class="row" style="gap:8px;margin-top:10px;">
+        <button class="mini solid" onclick="applyUserPlan()">منح الباقة</button>
+        <button class="mini ghost" style="color:var(--red);" onclick="clearUserPlan()">إرجاع لمجانية</button>
+      </div>
+      ${userPlanForm.msg ? `<div class="card-sub" style="margin-top:8px;">${esc(userPlanForm.msg)}</div>` : ''}
     </div>
     <div class="card">
       <div class="card-title"><span>النصوص والرسائل</span></div>
       ${cfgForm ? `
         <div class="field"><label>عنوان الإعلان</label><input value="${esc(c.texts.announceTitle)}" oninput="cfgText('announceTitle',this.value)" aria-label="عنوان الإعلان"></div>
         <div class="field"><label>نص الإعلان</label><textarea rows="3" oninput="cfgText('announceBody',this.value)">${esc(c.texts.announceBody)}</textarea></div>
-        <div class="field"><label>مقدمة الباقات</label><input value="${esc(c.texts.plansIntro)}" oninput="cfgText('plansIntro',this.value)" aria-label="مقدمة الباقات"></div>
-        <div class="field"><label>التواصل والاشتراك</label><input placeholder="رقم أو بريد للتواصل" value="${esc(c.texts.support)}" oninput="cfgText('support',this.value)"></div>
         <div class="chips" style="margin-top:10px;">
           <button class="chip ${c.toggles.announce?'sel':''}" onclick="cfgTog('announce')">إظهار الإعلان</button>
-          <button class="chip ${c.toggles.showPlans?'sel':''}" onclick="cfgTog('showPlans')">عرض الباقات للمستخدمين</button>
         </div>
-        <div class="field"><label>مدة التجربة (أيام)</label><input type="number" inputmode="numeric" value="${esc(String(c.trialDays))}" oninput="cfgTrial(this.value)" aria-label="مدة التجربة (أيام)"></div>
       ` : `
         <div class="bank-row" style="margin-top:8px;"><span class="b-name">الإعلان</span><span class="b-bal">${c.toggles.announce?'مفعّل':'موقوف'}</span></div>
-        <div class="bank-row"><span class="b-name">عرض الباقات</span><span class="b-bal">${c.toggles.showPlans?'مفعّل':'موقوف'}</span></div>
-        <div class="bank-row"><span class="b-name">مدة التجربة</span><span class="b-bal">${fmt(c.trialDays)} يوم</span></div>
         <div class="card-sub" style="margin-top:8px;">${c.texts.announceBody ? esc(c.texts.announceBody.slice(0,120)) : 'لا يوجد نص إعلان.'}</div>
       `}
     </div>
     <div class="card">
       <div class="card-title"><span>المستخدمون</span><span class="card-sub">${users.length}</span></div>
-      <div style="margin-top:8px;">${userRows || '<div class="card-sub">لا يوجد مستخدمون بعد. سجّل الدخول وحدّث من هنا.</div>'}</div>
-      <div class="field" style="margin-top:10px;"><label>البريد الإلكتروني</label><input id="up-email" value="${esc(userPlanForm.email)}" placeholder="user@example.com" oninput="userPlanForm.email=this.value"></div>
-      <div class="field"><label>الباقة</label><input placeholder="اسم الباقة" value="${esc(userPlanForm.plan)}" oninput="userPlanForm.plan=this.value"></div>
-      <div class="field"><label>عدد الأيام</label><input type="number" inputmode="numeric" value="${esc(userPlanForm.days)}" oninput="userPlanForm.days=this.value" aria-label="عدد الأيام"></div>
-      <button class="mini" style="margin-top:10px;" onclick="applyUserPlan()">تطبيق الخطة</button>
-      ${userPlanForm.msg ? `<div class="card-sub" style="margin-top:8px;">${esc(userPlanForm.msg)}</div>` : ''}
-      <button class="mini ghost" style="margin-top:8px;" onclick="loadOwner()">${ownerBusy?'جارٍ التحديث…':'تحديث القائمة'}</button>
+      <div style="margin-top:8px;">${userRows || '<div class="card-sub">لا يوجد مستخدمون بعد. اضغط تحديث القائمة.</div>'}</div>
+      <button class="mini ghost" style="margin-top:10px;" onclick="loadOwner()">${ownerBusy?'جارٍ التحديث…':'تحديث القائمة'}</button>
     </div>
     ${cfgForm ? `<div class="row" style="gap:8px;">
         <button class="mini solid" onclick="saveAppConfig()">${cfgBusy?'جارٍ الحفظ…':'حفظ ونشر'}</button>
         <button class="mini ghost" onclick="cfgCloseForm()">إلغاء</button>
       </div>` : ''}
     <div class="card">
-      <div class="card-sub">آخر تحديث للإعدادات: ${c.updatedAt ? ownerDate(c.updatedAt) : 'لم يُحفظ بعد'}</div>
+      <div class="card-sub">آخر تحديث للإعلان: ${c.updatedAt ? ownerDate(c.updatedAt) : 'لم يُحفظ بعد'}</div>
     </div>
   </div>
   ${bnav('home')}`;
@@ -8823,10 +9103,10 @@ function screenRepReturns(){
   const k = RI();
   const shopName = function(id){ const s = shopById(id); return s ? s.name : '—'; };
   const rows = k.returns.map(function(r){
-    return `<div class="bank-row"><span class="b-name">${esc(shopName(r.shopId))} · ${esc(r.name)} × ${fmt(r.qty)} <span class="card-sub">${esc(r.kind)} · ${fmtDate(r.date)}</span></span><span class="b-bal">${fmt(r.amount)}</span></div>`;
+    return `<div class="bank-row"><span class="b-name">${esc(shopName(r.shopId))} · ${esc(r.name)} × ${fmt(r.qty)} <span class="card-sub">${esc(r.kind)} · ${fmtDate(r.date)}</span></span><span class="b-bal">${fmt(r.amount > 0 ? r.amount : (numv(r.cost) || 0))}</span></div>`;
   }).join('') || `<div class="card-sub">لا يوجد مرتجعات بعد.</div>`;
   const totalRet = k.returns.filter(function(r){ return r.kind === 'مرتجع'; }).reduce(function(a, r){ return a + r.amount; }, 0);
-  const totalDmg = k.returns.filter(function(r){ return r.kind === 'تالف'; }).reduce(function(a, r){ return a + r.amount; }, 0);
+  const totalDmg = k.returns.filter(function(r){ return r.kind === 'تالف'; }).reduce(function(a, r){ return a + (r.amount > 0 ? r.amount : (numv(r.cost) || 0)); }, 0);
   const shop = retForm ? shopById(retForm.shopId) : null;
   const items = shop ? (shop.items || []) : [];
   const form = retForm ? `<div class="card">
@@ -10050,9 +10330,10 @@ function whereMerchantRowsHTML(){
   let suppliers = 0, stockVal = 0;
   (reps() || []).forEach(function(r){
     (r.items || []).forEach(function(it){
-      suppliers += itemLeftCompany(it);
+      if(!it.invoiceId) suppliers += itemLeftCompany(it);
       stockVal += (numv(it.qty) || 0) * itemUnitCost(it);
     });
+    (r.invoices || []).forEach(function(inv){ suppliers += invLeft(inv); });
   });
   suppliers = Math.round(suppliers * 100) / 100;
   stockVal = Math.round(stockVal * 100) / 100;
@@ -10147,9 +10428,42 @@ function traderProfit(period){
   });
   return inc - exp;
 }
+function traderProfitByCur(period){
+  const m = state.sides.merchant || {};
+  const banks = m.banks || [];
+  const curOf = function(o){
+    const b = banks.filter(function(x){ return x.id === o.bankId; })[0];
+    return (b && b.cur) || cur() || '';
+  };
+  const out = {};
+  const add = function(c, v){ out[c] = Math.round(((out[c] || 0) + v) * 100) / 100; };
+  const mk = curMonthKey();
+  (m.ops || []).forEach(function(o){
+    if(isNeutralOp(o)) return;
+    if(period === 'month'){
+      let d = '';
+      try{ d = opDateISO(o) || o.date || ''; }catch(e){ d = o.date || ''; }
+      if(!d || d.slice(0, 7) !== mk) return;
+    }
+    add(curOf(o), numv(o.amount) || 0);
+  });
+  return Object.keys(out).map(function(c){ return {cur: c, v: out[c]}; });
+}
+function linkProfitList(k, period){
+  if(k === 'trader') return traderProfitByCur(period || 'total');
+  try{ const p = repProfitCalc(); return [{cur: cur(), v: (period === 'month') ? (p.month || 0) : (p.total || 0)}]; }
+  catch(e){ return [{cur: cur(), v: 0}]; }
+}
 function linkProfit(k, period){
-  if(k === 'trader') return traderProfit(period || 'total');
-  try{ const p = repProfitCalc(); return (period === 'month') ? (p.month||0) : (p.total||0); }catch(e){ return 0; }
+  const list = linkProfitList(k, period);
+  if(list.length === 1) return list[0].v;
+  return list.reduce(function(a, x){ return a + x.v; }, 0);
+}
+function moneyLinesHTML(list, label, extra){
+  const multi = list.length > 1;
+  return list.map(function(x){
+    return `<div class="bank-row"><span class="b-name">${esc(label)}${multi ? ' · ' + esc(curDisp(x.cur)) : ''}${extra ? `<span class="card-sub" style="display:block;margin-top:3px;">${extra}</span>` : ''}</span><span class="b-bal ${x.v < 0 ? 'neg' : ''}">${x.v > 0 ? '+' : ''}${fmt(x.v)}</span></div>`;
+  }).join('');
 }
 function linkedMonth(){
   let t = 0;
@@ -10203,8 +10517,8 @@ function linkSwitchCard(k){
     ${L.on ? `
       <div class="field" style="margin-top:10px;"><label>تظهر في حساب</label><select onchange="setLinkBank('${k}', this.value)">${opts || '<option value="">لا يوجد حساب شخصي بعد</option>'}</select></div>
       <div class="field"><label>اسم البند في الشخصي</label><input placeholder="${k==='trader'?'أرباح التاجر':'أرباح المندوب'}" value="${esc(L.cat||'')}" oninput="setLinkCat('${k}', this.value)"></div>
-      <div class="bank-row"><span class="b-name">أرباح هذا الشهر</span><span class="b-bal ${linkProfit(k,'month')<0?'neg':''}">${fmt(linkProfit(k,'month'))}</span></div>
-      <div class="bank-row"><span class="b-name">إجمالي الأرباح (تراكمي)</span><span class="b-bal ${linkProfit(k,'total')<0?'neg':''}">${fmt(linkProfit(k,'total'))}</span></div>
+      ${moneyLinesHTML(linkProfitList(k,'month'), 'أرباح هذا الشهر')}
+      ${moneyLinesHTML(linkProfitList(k,'total'), 'إجمالي الأرباح (تراكمي)')}
     ` : ''}
   </div>`;
 }
@@ -10214,14 +10528,12 @@ function linkPersonalCard(){
   if(!on.length) return '';
   const rows = on.map(function(k){
     const b = linkBankOf(k);
-    const v = linkProfit(k,'total'), mv = linkProfit(k,'month');
-    return `<div class="bank-row"><span class="b-name">${esc(linkLabel(k))}${b ? `<span class="card-sub" style="margin-right:6px;">${esc(b.name)}</span>` : ''}<span class="card-sub" style="display:block;margin-top:3px;">هذا الشهر ${fmt(mv)}</span></span><span class="b-bal ${v<0?'neg':''}">${v>0?'+':''}${fmt(v)}</span></div>`;
+    const head = esc(linkLabel(k)) + (b ? ' · ' + esc(b.name) : '');
+    return moneyLinesHTML(linkProfitList(k,'total'), linkLabel(k) + (b ? ' · ' + b.name : ''), 'هذا الشهر: ' + linkProfitList(k,'month').map(function(x){ return fmt(x.v) + (x.cur ? ' ' + curDisp(x.cur) : ''); }).join(' · '));
   }).join('');
   return `<div class="card">
     <div class="card-title"><span>أرباح مرتبطة</span><span class="card-sub">عرض فقط</span></div>
     <div style="margin-top:8px;">${rows}</div>
-    <div class="bank-row"><span class="b-name">هذا الشهر</span><span class="b-bal">${fmt(linkedMonth())}</span></div>
-    <div class="bank-total"><span class="t1">الإجمالي المرتبط (تراكمي)</span><span class="t2">${fmt(linkedTotal())}</span></div>
     <div class="card-sub" style="margin-top:6px;">ليست عملية وليست تحويلًا. تختفي بمجرد إغلاق الربط من الجانب الآخر.</div>
   </div>`;
 }
@@ -10562,13 +10874,13 @@ function doExport(fmt){
     stmtSharePng(job.spec, job.name);
     return;
   }
-  const lines = [{label:'التاريخ', value: fmtDate(today)}].concat(job.lines || []);
+  const lines = (job.lines || []);
   if(fmt === 'pdf'){ exportLinesPdf(job.title, lines, job.name + '-' + today, 12); return; }
-  const chunk = 12;
+  const chunk = 20;
   const groups = [];
   for(let i = 0; i < lines.length; i += chunk) groups.push(lines.slice(i, i + chunk));
   groups.forEach(function(g, i){
-    const cv = shareCanvas(g, {subtitle: job.title + (groups.length > 1 ? ' · ' + (i + 1) + '/' + groups.length : '')});
+    const cv = shareCanvas(g, {subtitle: job.title, pageLabel: groups.length > 1 ? (i + 1) + '/' + groups.length : ''});
     setTimeout(function(){ shareCanvasFile(cv, job.name + '-' + today + (groups.length > 1 ? '-' + (i + 1) : '') + '.png'); }, i * 1200);
   });
 }
@@ -10609,7 +10921,7 @@ async function canvasPdfBlob(cvIn){
   return new Blob(parts, {type: 'application/pdf'});
 }
 async function exportLinesPdf(title, lines, name, perPage){
-  const limit = perPage || 12;
+  const limit = perPage || 20;
   let pages = [];
   let curPage = [];
   (lines || []).forEach(function(l){
@@ -10619,7 +10931,7 @@ async function exportLinesPdf(title, lines, name, perPage){
   if(curPage.length) pages.push(curPage);
   if(!pages.length) pages = [[]];
   const cvs = pages.map(function(pg, i){
-    return shareCanvas(pg, {subtitle: i === 0 ? title : (title + ' · ' + (i + 1) + '/' + pages.length)});
+    return shareCanvas(pg, {subtitle: title, pageLabel: pages.length > 1 ? (i + 1) + '/' + pages.length : ''});
   });
   let blob = null;
   try{ blob = await canvasPdfBlob(cvs); }catch(e){ toast('تعذر تجهيز ملف PDF'); return false; }
@@ -10627,7 +10939,7 @@ async function exportLinesPdf(title, lines, name, perPage){
   if(nativeExportReady()){
     try{
       const r = await exportViaNative(blob, fileName, 'application/pdf');
-      if(r && r.ok){ toast('تم حفظ ملف PDF في التنزيلات'); return true; }
+      if(r && r.ok){ toast('اختر مكان حفظ الملف أو إرساله'); return true; }
       toast('تعذر حفظ ملف PDF' + exportErrText(r && r.error));
       return false;
     }catch(e){ toast('تعذر حفظ ملف PDF'); return false; }
@@ -10640,7 +10952,7 @@ async function sharePdfFile(cv, name){
   if(nativeExportReady()){
     try{
       const r = await exportViaNative(blob, name, 'application/pdf');
-      if(r && r.ok){ toast('تم حفظ ملف PDF في التنزيلات'); return true; }
+      if(r && r.ok){ toast('اختر مكان حفظ الملف أو إرساله'); return true; }
       toast('تعذر حفظ ملف PDF' + exportErrText(r && r.error));
       return false;
     }catch(e){ toast('تعذر حفظ ملف PDF'); return false; }
@@ -10727,6 +11039,97 @@ function exportShops(){
   lines.unshift({label:'إجمالي المتبقي على الدكاكين', value: fmt(total) + ' ' + curDisp(cur()), big:true});
   askExport('الدكاكين', lines, 'shops');
 }
+const NUM_SEG = /([-+\u2212]?[0-9][0-9,.\u066B\u066C]*(?:\s?%)?)/g;
+function isolateNumbers(root){
+  try{
+    if(!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const jobs = [];
+    let n;
+    while((n = walker.nextNode())){
+      const t = n.nodeValue;
+      if(!t || t.indexOf('0') < 0 && t.indexOf('1') < 0 && !/[0-9]/.test(t)) continue;
+      const par = n.parentNode;
+      if(!par) continue;
+      const tag = par.nodeName;
+      if(tag === 'BDI' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+      NUM_SEG.lastIndex = 0;
+      if(!NUM_SEG.test(t)) continue;
+      jobs.push(n);
+    }
+    jobs.forEach(function(node){
+      const t = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      NUM_SEG.lastIndex = 0;
+      while((m = NUM_SEG.exec(t))){
+        if(m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const b = document.createElement('bdi');
+        b.setAttribute('dir', 'ltr');
+        b.textContent = m[1];
+        frag.appendChild(b);
+        last = m.index + m[0].length;
+      }
+      if(last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+      if(node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }catch(e){}
+}
+
+/* تصدير الشاشة الحالية: صورة أو PDF من أي شاشة */
+function screenExportLines(){
+  const out = [];
+  const h = String(location.hash || '').split('?')[0];
+  if(h.indexOf('#/op/') === 0){
+    const op = (S().ops || []).find(function(o){ return o.id === h.slice(5); });
+    if(op){
+      const isOut = op.amount < 0;
+      const bank = (S().banks || []).find(function(b){ return b.id === op.bankId; });
+      out.push({label:'البند', value: op.label || '—'});
+      out.push({label:'النوع', value: isOut ? 'مصروف' : 'دخل'});
+      out.push({label:'المبلغ', value: (isOut ? '-' : '+') + fmt(Math.abs(op.amount)) + ' ' + curDisp(cur()), color: isOut ? '#B3261E' : '#0F7A56'});
+      out.push({label:'التاريخ', value: dateLabel(op)});
+      out.push({label:'الحساب', value: (bank && bank.name) || '—'});
+      if(op.note) out.push({label:'ملاحظة', value: op.note});
+      return out;
+    }
+  }
+  document.querySelectorAll('#app .bank-row').forEach(function(row){
+    const n = row.querySelector('.b-name'), v = row.querySelector('.b-bal');
+    if(!n || !v) return;
+    out.push({label: n.textContent.replace(/\s+/g, ' ').trim(), value: v.textContent.replace(/\s+/g, ' ').trim()});
+  });
+  if(!out.length){
+    document.querySelectorAll('#app .a-name').forEach(function(n){
+      const card = n.closest('.card') || n.parentNode;
+      const v = card ? card.querySelector('.a-amt') : null;
+      if(!v) return;
+      out.push({label: n.textContent.replace(/\s+/g, ' ').trim(), value: v.textContent.replace(/\s+/g, ' ').trim()});
+    });
+  }
+  if(!out.length){
+    document.querySelectorAll('#app .card').forEach(function(c){
+      const t = c.querySelector('.card-title span');
+      if(!t) return;
+      const sub = c.querySelector('.card-sub');
+      out.push({label: t.textContent.trim(), value: sub ? sub.textContent.replace(/\s+/g, ' ').trim() : ''});
+    });
+  }
+  return out;
+}
+function shareCurrentScreen(){
+  const t = document.querySelector('.h-title');
+  let title = t ? t.textContent.trim() : 'كاش بوك';
+  const hh = String(location.hash || '').split('?')[0];
+  if(hh.indexOf('#/op/') === 0){
+    const op = (S().ops || []).find(function(o){ return o.id === hh.slice(5); });
+    if(op) title = op.amount < 0 ? 'إيصال مصروف' : 'إيصال دخل';
+  }
+  const lines = screenExportLines();
+  if(!lines.length){ toast(TRX('لا توجد بيانات في هذه الشاشة')); return; }
+  askExport(title, lines, 'cashbook' + String(location.hash || '#/home').replace(/[#/]/g, '-'));
+}
+
 function render(drawerOpen){
   try{ setTimeout(formatAllMoneyInputs, 0); }catch(e){}
   if(window.__pendingRestoreToast){
@@ -10815,7 +11218,9 @@ function render(drawerOpen){
   else if(hash === '#/fx') html = screenFx();
   else if(hash === '#/fx/pick') html = screenFxPick();
   else html = repRole === 'rep' ? screenRepWork() : screenHome();
+  if(lockedSection()) html = screenLocked();
   document.getElementById('app').innerHTML = html;
+  isolateNumbers(document.getElementById('app'));
   document.querySelectorAll('.export-sheet').forEach(function(e){ e.remove(); });
   if(exportAsk) document.body.insertAdjacentHTML('beforeend', exportSheetHTML());
   const wantDrawer = drawerOpen || p.get('menu') === '1';
@@ -10844,9 +11249,15 @@ window.addEventListener('popstate', function(){
 });
 window.addEventListener('hashchange', ()=>{ __formClose = null; resetRepTabState(); amMoveForm = null; amMoveDel = null; shopDelId = null; repItemDelId = null; shopItemDelId = null; projDelId = null; incDraft = null; editSel = null; opDraft = null; delArmed = false; budForm = null; budDelId = null; amForm = null; amDelId = null; dueForm = null; dueDelId = null; retForm = null; visForm = null; custForm = null; instForm = null; prodForm = null; render(false); });
 render();
+if(!planActive()){
+  let __ch = false;
+  if(state.side === 'merchant'){ state.side = 'personal'; try{ localStorage.setItem('cashbook_side', 'personal'); }catch(e){} __ch = true; }
+  if(repRole === 'rep'){ repRole = 'merchant'; state.repMode = false; __ch = true; }
+  if(__ch){ try{ saveState(); }catch(e){} render(); }
+}
 registerSW();
 scheduleSnapshot();
-setTimeout(() => { if(sessGet()){ cloudTouchLastSeen(false); cloudLoadRole(); } }, 1500);
+setTimeout(() => { if(sessGet()){ cloudTouchLastSeen(false); cloudLoadRole().then(function(){ try{ render(); }catch(e){} }); } }, 1500);
 setTimeout(() => { driveAutoMaybe(); }, 6000);
 (function(){ const sd = S(); const td = isoOf(new Date()); if(sd.lastOpenDate !== td){ sd.lastOpenDate = td; saveState(); } })();
 setTimeout(() => { checkReminders(false); syncNativeReminders(); }, 2500);
@@ -11395,6 +11806,8 @@ function trStr(s){
  }
  try{ window.__trStr = trStr; }catch(e){}
  try{ Object.assign(EN, {
+  "حاسبة القطعة": "Unit calculator",
+  "حاسبة سعر القطعة": "Unit price calculator",
   "سجل ما قبل الفصل": "Record before the split",
   "بيوع المحلات القديمة، للقراءة فقط.": "Old shop sales, read-only.",
   "هذه الصفحة للقراءة فقط: بيوع المحلات كما كانت مسجلة قبل فصل حساب المندوب عن حساب الدكان. لا تُعدَّل ولا تُحذف، ولا تدخل في أي حساب.": "Read-only: the shop sales exactly as they were recorded before the rep account and the shop account were separated. They are not edited, not deleted, and not part of any calculation.",
