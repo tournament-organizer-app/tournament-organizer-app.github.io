@@ -2,7 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <title>كاش بوك</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -161,6 +161,7 @@
     .tr-err{margin-top:12px;background:var(--red-soft);color:var(--red);font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;}
 
   :root{
+    --sat:0px; --sab:0px; --sal:0px; --sar:0px;
     --green:#12805C;
     --green-dark:#0D6A4B;
     --green-bright:#17A274;
@@ -199,7 +200,10 @@
   #app{max-width:480px;margin:0 auto;min-height:100%;position:relative;background:var(--bg);padding-bottom:122px;transition:background .25s;}
 
   /* header */
-  .header{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(13,106,75,.25);}
+  @supports (padding:env(safe-area-inset-top)){
+    :root{ --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px); }
+  }
+  .header{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;padding:calc(12px + var(--sat)) calc(14px + var(--sar)) 12px calc(14px + var(--sal));position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(13,106,75,.25);}
   html[data-theme="dark"] .header{background:linear-gradient(160deg,#0F5C43,#0A4534);box-shadow:0 2px 12px rgba(0,0,0,.4);}
   .h-line{display:flex;align-items:center;}
   .side-row{display:flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px;gap:3px;margin-top:10px;}
@@ -266,7 +270,7 @@
   .linklike{background:none;border:none;color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
 
   /* bottom nav */
-  .bnav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:30;padding:8px 6px 10px;transition:background .25s;}
+  .bnav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:30;padding:8px calc(6px + var(--sar)) calc(10px + var(--sab)) calc(6px + var(--sal));transition:background .25s;}
   .bnav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;padding:6px 0;min-height:48px;}
   .bnav button svg{width:21px;height:21px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .bnav button.active{color:var(--green);font-weight:800;}
@@ -276,8 +280,8 @@
 
   /* drawer */
   .drawer-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;}
-  .drawer{position:fixed;top:0;bottom:0;right:0;width:82%;max-width:340px;background:var(--card);z-index:41;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.25);transition:background .25s;}
-  .drawer .d-head{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;font-size:18px;font-weight:800;padding:20px 18px;display:flex;align-items:center;justify-content:space-between;}
+  .drawer{position:fixed;top:0;bottom:0;right:0;width:82%;max-width:340px;background:var(--card);z-index:41;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.25);transition:background .25s;padding-bottom:var(--sab);}
+  .drawer .d-head{background:linear-gradient(160deg,#15976E,#0D6A4B);color:#fff;font-size:18px;font-weight:800;padding:calc(20px + var(--sat)) 18px 20px;display:flex;align-items:center;justify-content:space-between;}
   html[data-theme="dark"] .drawer .d-head{background:linear-gradient(160deg,#0F5C43,#0A4534);}
   .d-close{width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .d-close svg{width:16px;height:16px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
@@ -326,11 +330,11 @@
   .paychip .p-bal{font-size:12px;color:var(--muted);margin-top:2px;}
 
   /* form fields */
-  .field{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);transition:background .25s;}
+  .field{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);transition:background .25s;min-width:0;}
   .field label{font-size:14px;font-weight:800;white-space:nowrap;}
   .rw-row .mini{flex:0 0 auto;white-space:nowrap;padding:9px 14px;border-radius:10px;font-size:13px;background:var(--green-soft);color:var(--text);border:none;box-shadow:none;font-weight:700;}
   .rw-row input{border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:13.5px;font-family:inherit;flex:1;min-width:0;text-align:right;background:var(--card);color:var(--text);outline:none;}
-  .field input,.field select{border:none;outline:none;font-size:14px;font-weight:600;color:var(--text);font-family:inherit;flex:1;text-align:right;background:transparent;}
+  .field input,.field select{border:none;outline:none;font-size:14px;font-weight:600;color:var(--text);font-family:inherit;flex:1;min-width:0;text-align:right;background:transparent;}
 
   /* amanat rows */
   .amana{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);}
@@ -353,7 +357,7 @@
   .bank-total .t2{font-size:16px;font-weight:900;color:var(--green);}
 
   /* toast */
-  #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#222D28;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:18px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;white-space:normal;max-width:88%;text-align:center;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.3);}
+  #toast{position:fixed;bottom:calc(96px + var(--sab));left:50%;transform:translateX(-50%);background:#222D28;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:18px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;white-space:normal;max-width:88%;text-align:center;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.3);}
   #toast.show{opacity:1;}
 
   .inline-form{background:var(--bg);border:1.5px dashed var(--green);border-radius:14px;padding:12px;margin-top:12px;}
@@ -930,9 +934,7 @@ function S(){ return state.sides[state.side]; }
 function otherSide(){ return state.side === 'merchant' ? 'personal' : 'merchant'; }
 function setSide(s){
   if(s === 'merchant' && !planActive()){
-    state.side = 'merchant';
-    try{ localStorage.setItem('cashbook_side', 'merchant'); }catch(e){}
-    render();
+    toast('تبويب «تاجر» غير مفعّل على حسابك');
     return;
   }
   if(state.side === s){
@@ -1014,6 +1016,23 @@ function toggleTheme(){
   syncBars();
 }
 
+var TRADER_ROUTES = ['#/shop','#/profit','#/projects','#/trader','#/income'];
+function normHash(h){ return String(h || '').split('?')[0].replace(/\/+$/, ''); }
+function isTraderRoute(h){
+  const x = normHash(h);
+  if(!x) return false;
+  if(TRADER_ROUTES.indexOf(x) >= 0) return true;
+  if(x.indexOf('#/project/') === 0) return true;
+  if(x.indexOf('#/invoice/') === 0) return true;
+  if(x.indexOf('#/t/') === 0) return true;
+  return false;
+}
+function isRepRoute(h){
+  const x = normHash(h);
+  if(!x) return false;
+  return x === '#/reps' || x.indexOf('#/rep/') === 0;
+}
+function lockIcon(){ return '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-inline-start:4px;"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>'; }
 function isRepsTab(){ const h = location.hash || ''; return h === '#/reps' || h.startsWith('#/rep/'); }
 // the مندوب pill is lit only in the مندوب tab itself; a rep opened from دكاني is still the trader's screen
 function repTabOn(){ return (location.hash || '') === '#/reps'; }
@@ -1028,11 +1047,11 @@ function header(title){
       <button class="h-btn theme-btn" onclick="toggleTheme()" aria-label="الوضع الليلي">${isDark() ? ICONS.sun : ICONS.moon}</button>
     </div>
     ${repRole === 'rep'
-      ? `<div class="side-row" role="tablist"><button class="side-pill on" onclick="go('#/reps')">مندوب</button></div>`
+      ? `<div class="side-row" role="tablist"><button class="side-pill on" onclick="go('#/reps')">مندوب${planActive() ? '' : lockIcon()}</button></div>`
       : `<div class="side-row" role="tablist">
-      <button class="side-pill ${(state.side==='merchant' && !repTabOn())?'on':''}" onclick="setSide('merchant')">تاجر</button>
+      <button class="side-pill ${(state.side==='merchant' && !repTabOn())?'on':''}" onclick="setSide('merchant')">تاجر${planActive() ? '' : lockIcon()}</button>
       <button class="side-pill ${(state.side==='personal' && !repTabOn())?'on':''}" onclick="setSide('personal')">شخصي</button>
-      <button class="side-pill ${repTabOn()?'on':''}" onclick="go('#/reps')">مندوب</button>
+      <button class="side-pill ${repTabOn()?'on':''}" onclick="go('#/reps')">مندوب${planActive() ? '' : lockIcon()}</button>
     </div>`}
   </div>`;
 }
@@ -1056,7 +1075,7 @@ function bnavRep(){
   ).join('') + `</div>`;
 }
 function bnav(active){
-  if(repRole === 'rep') return bnavRep();
+  if(repRole === 'rep' && planActive()) return bnavRep();
   const items = [
     {id:'home', label:'الرئيسية', icon:ICONS.home, act:"go('#/home')"},
     {id:'log', label:'السجل', icon:ICONS.log, act:"go('#/log')"},
@@ -1640,7 +1659,7 @@ function screenMostUsed(){
   return `
     ${header('الأكثر استخداماً')}
     <div class="screen">
-      <div class="note">الوضع الحالي: تلقائي. التطبيق يختار أكثر 3 ميزات تستخدمها ويحدّثها وحده.</div>
+      <div class="note">${TRX('الوضع الحالي: تلقائي — التطبيق يختار أكثر الميزات التي تستخدمها ويحدّثها وحده.')}</div>
       <div class="card">
         <div class="card-title">
           <span>الأكثر استخداماً</span>
@@ -2509,8 +2528,9 @@ function saveBank(){
 
 function activeTab(){
   const h = location.hash || '';
-  if(h === '#/reps' || h.startsWith('#/rep/')) return 'rep';
-  if(h === '#/shop' || h === '#/profit' || h === '#/projects' || h === '#/trader' || h === '#/income' || h.startsWith('#/project/')) return 'merchant';
+  if(isRepRoute(h)) return 'rep';
+  if(isTraderRoute(h)) return 'merchant';
+  if(!planActive()) return 'personal';
   return state.side === 'personal' ? 'personal' : 'merchant';
 }
 function repModeAllowed(h){
@@ -2546,7 +2566,7 @@ function drawerHTML(){
       ${isOwner() ? item('لوحة التحكم', ICONS.gear, "closeDrawer();go('#/panel')") : ''}
       ${isOwner() ? item('المالك', ICONS.gear, "closeDrawer();go('#/owner')") : ''}
       ${item('الإعدادات', ICONS.gear, "closeDrawer();go('#/settings')")}`;
-  const tab = repRole === 'rep' ? 'rep' : activeTab();
+  const tab = repRole === 'rep' ? 'rep' : (planActive() ? activeTab() : 'personal');
   let body;
   if(tab === 'rep'){
     body = `${sec('مندوب')}
@@ -5844,7 +5864,7 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.124';
+const APP_VERSION = '1.0.131';
 /* PLAY_BUILD is detected from the installer (com.android.vending) inside the Android shell: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
 const PLAY_BUILD = !!(window.CashbookApp && typeof window.CashbookApp.fromPlay === 'function' && window.CashbookApp.fromPlay());
@@ -8074,10 +8094,10 @@ function planActive(){
 function lockedSection(){
   try{
     if(planActive()) return '';
-    const h = String(location.hash || '').split('?')[0];
+    const h = normHash(location.hash);
     if(repRole === 'rep') return 'rep';
-    if(h === '#/reps' || h.indexOf('#/rep/') === 0) return 'rep';
-    if(state.side === 'merchant') return 'merchant';
+    if(isRepRoute(h)) return 'rep';
+    if(isTraderRoute(h)) return 'merchant';
   }catch(e){}
   return '';
 }
@@ -8126,6 +8146,16 @@ function uidCardHTML(){
     </div>
   </div>`;
 }
+function lockGoPersonal(){
+  try{
+    repRole = 'merchant';
+    state.repMode = false;
+    state.side = 'personal';
+    try{ localStorage.setItem('cashbook_side', 'personal'); }catch(e){}
+    saveState();
+  }catch(e){}
+  go('#/home'); render();
+}
 function screenLocked(){
   const sec = lockedSection();
   const name = sec === 'rep' ? 'مندوب' : 'تاجر';
@@ -8136,7 +8166,7 @@ function screenLocked(){
       <div class="card-sub" style="margin-top:8px;">تبويب «شخصي» مفتوح لك بالكامل. تبويبا «تاجر» و«مندوب» يحتاجان تفعيلًا على حسابك.</div>
     </div>
     ${uidCardHTML()}
-    <button class="btn" style="margin-top:10px;" onclick="setSide('personal')">الانتقال إلى شخصي</button>
+    <button class="btn" style="margin-top:10px;" onclick="lockGoPersonal()">الانتقال إلى شخصي</button>
   </div>
   ${bnav('home')}`;
 }
@@ -9103,10 +9133,10 @@ function screenRepReturns(){
   const k = RI();
   const shopName = function(id){ const s = shopById(id); return s ? s.name : '—'; };
   const rows = k.returns.map(function(r){
-    return `<div class="bank-row"><span class="b-name">${esc(shopName(r.shopId))} · ${esc(r.name)} × ${fmt(r.qty)} <span class="card-sub">${esc(r.kind)} · ${fmtDate(r.date)}</span></span><span class="b-bal">${fmt(r.amount > 0 ? r.amount : (numv(r.cost) || 0))}</span></div>`;
+    return `<div class="bank-row"><span class="b-name">${esc(shopName(r.shopId))} · ${esc(r.name)} × ${fmt(r.qty)} <span class="card-sub">${esc(r.kind)} · ${fmtDate(r.date)}</span></span><span class="b-bal">${fmt(r.amount > 0 ? r.amount : (numv(r.cost) || 0) * (numv(r.qty) || 0))}</span></div>`;
   }).join('') || `<div class="card-sub">لا يوجد مرتجعات بعد.</div>`;
   const totalRet = k.returns.filter(function(r){ return r.kind === 'مرتجع'; }).reduce(function(a, r){ return a + r.amount; }, 0);
-  const totalDmg = k.returns.filter(function(r){ return r.kind === 'تالف'; }).reduce(function(a, r){ return a + (r.amount > 0 ? r.amount : (numv(r.cost) || 0)); }, 0);
+  const totalDmg = k.returns.filter(function(r){ return r.kind === 'تالف'; }).reduce(function(a, r){ return a + (r.amount > 0 ? r.amount : (numv(r.cost) || 0) * (numv(r.qty) || 0)); }, 0);
   const shop = retForm ? shopById(retForm.shopId) : null;
   const items = shop ? (shop.items || []) : [];
   const form = retForm ? `<div class="card">
@@ -9326,9 +9356,9 @@ function screenUnit(){
     </div>`;
   const rateField = (uCalc.mode === 'markup')
     ? `<div class="field"><label>النسبة %</label><input inputmode="numeric" value="${esc(uCalc.pct)}" oninput="uCalc.pct=this.value;uCalcLive()" aria-label="نسبة الربح على التكلفة %"></div>
-       <div class="card-sub" style="margin:2px 4px 10px;">سعر البيع = سعر القطعة + النسبة · مثال: <span dir="ltr">40 + 50% = 60</span></div>`
+       <div class="card-sub" style="margin:2px 4px 10px;">${TRX('سعر البيع')} = ${TRX('سعر القطعة')} + ${TRX('النسبة')} · ${TRX('مثال')}: <span dir="ltr">40 + 50% = 60</span></div>`
     : `<div class="field"><label>المعامل</label><input inputmode="decimal" value="${esc(uCalc.mult)}" oninput="uCalc.mult=this.value;uCalcLive()" aria-label="معامل الضرب"></div>
-       <div class="card-sub" style="margin:2px 4px 10px;">سعر البيع = سعر القطعة × المعامل · مثال: <span dir="ltr">40 × 1.5 = 60</span></div>`;
+       <div class="card-sub" style="margin:2px 4px 10px;">${TRX('سعر البيع')} = ${TRX('سعر القطعة')} × ${TRX('معامل الضرب')} · ${TRX('مثال')}: <span dir="ltr">40 × 1.5 = 60</span></div>`;
   return shopShell(`
     <div class="card">
       <div class="field"><label>سعر الكرتونة</label><input data-money="1" inputmode="decimal" value="${esc(uCalc.carton)}" oninput="uCalc.carton=this.value;uCalcLive()" aria-label="سعر الكرتونة"></div>
@@ -10462,7 +10492,8 @@ function linkProfit(k, period){
 function moneyLinesHTML(list, label, extra){
   const multi = list.length > 1;
   return list.map(function(x){
-    return `<div class="bank-row"><span class="b-name">${esc(label)}${multi ? ' · ' + esc(curDisp(x.cur)) : ''}${extra ? `<span class="card-sub" style="display:block;margin-top:3px;">${extra}</span>` : ''}</span><span class="b-bal ${x.v < 0 ? 'neg' : ''}">${x.v > 0 ? '+' : ''}${fmt(x.v)}</span></div>`;
+    const ex = (typeof extra === 'function') ? extra(x) : extra;
+    return `<div class="bank-row"><span class="b-name">${esc(label)}${multi ? ' · ' + esc(curDisp(x.cur)) : ''}${ex ? `<span class="card-sub" style="display:block;margin-top:3px;">${ex}</span>` : ''}</span><span class="b-bal ${x.v < 0 ? 'neg' : ''}">${x.v > 0 ? '+' : ''}${fmt(x.v)}</span></div>`;
   }).join('');
 }
 function linkedMonth(){
@@ -10529,7 +10560,9 @@ function linkPersonalCard(){
   const rows = on.map(function(k){
     const b = linkBankOf(k);
     const head = esc(linkLabel(k)) + (b ? ' · ' + esc(b.name) : '');
-    return moneyLinesHTML(linkProfitList(k,'total'), linkLabel(k) + (b ? ' · ' + b.name : ''), 'هذا الشهر: ' + linkProfitList(k,'month').map(function(x){ return fmt(x.v) + (x.cur ? ' ' + curDisp(x.cur) : ''); }).join(' · '));
+    const mlist = linkProfitList(k,'month');
+    const monthOf = function(c){ const x = mlist.filter(function(y){ return y.cur === c; })[0]; return x ? x.v : 0; };
+    return moneyLinesHTML(linkProfitList(k,'total'), linkLabel(k) + (b ? ' · ' + b.name : ''), function(x){ return 'هذا الشهر: ' + fmt(monthOf(x.cur)) + (x.cur ? ' ' + curDisp(x.cur) : ''); });
   }).join('');
   return `<div class="card">
     <div class="card-title"><span>أرباح مرتبطة</span><span class="card-sub">عرض فقط</span></div>
@@ -11099,6 +11132,28 @@ function screenExportLines(){
     if(!n || !v) return;
     out.push({label: n.textContent.replace(/\s+/g, ' ').trim(), value: v.textContent.replace(/\s+/g, ' ').trim()});
   });
+  document.querySelectorAll('#app .due-row').forEach(function(row){
+    const t2 = row.querySelector('.soon-title'), s2 = row.querySelector('.soon-sub'), a = row.querySelector('.soon-days');
+    if(!t2) return;
+    out.push({label: t2.textContent.replace(/\s+/g, ' ').trim() + (s2 ? ' · ' + s2.textContent.replace(/\s+/g, ' ').trim() : ''), value: a ? a.textContent.replace(/\s+/g, ' ').trim() : ''});
+  });
+  if(!out.length){
+    document.querySelectorAll('#app .op').forEach(function(row){
+      const n = row.querySelector('.op-label'), a = row.querySelector('.op-amt'), sub = row.querySelector('.op-sub');
+      if(!n || !a) return;
+      const s2 = sub ? sub.textContent.replace(/\s+/g, ' ').trim() : '';
+      out.push({label: n.textContent.replace(/\s+/g, ' ').trim() + (s2 ? ' · ' + s2 : ''), value: a.textContent.replace(/\s+/g, ' ').trim()});
+    });
+  }
+  if(!out.length){
+    document.querySelectorAll('#app .bar-row').forEach(function(row){
+      const n = row.querySelector('.bar-label span'), q = row.querySelector('.bar-label .card-sub'), v = row.querySelector('.card-sub');
+      if(!n) return;
+      const qq = q ? q.textContent.replace(/\s+/g, ' ').trim() : '';
+      const vv = (v && v !== q) ? v.textContent.replace(/\s+/g, ' ').trim() : '';
+      out.push({label: n.textContent.replace(/\s+/g, ' ').trim() + (qq ? ' · ' + qq : ''), value: vv});
+    });
+  }
   if(!out.length){
     document.querySelectorAll('#app .a-name').forEach(function(n){
       const card = n.closest('.card') || n.parentNode;
@@ -11140,13 +11195,15 @@ function render(drawerOpen){
 
   let hash = location.hash || '#/home';
   hash = hash.split('?')[0].replace(/\/+$/, '') || '#/home';
+  if(!planActive() && state.side === 'merchant'){ state.side = 'personal'; try{ localStorage.setItem('cashbook_side', 'personal'); }catch(e){} }
   if(repRole === 'rep' && !repModeAllowed(hash)){
     // in rep mode anything outside the rep's own screens is not this user's
     try{ history.replaceState({}, '', '#/reps'); }catch(e){ location.hash = '#/reps'; return; }
     hash = '#/reps';
   }
   let html;
-  if(hash === '#/home') html = screenHome();
+  if(lockedSection()) html = screenLocked();
+  else if(hash === '#/home') html = screenHome();
   else if(hash === '#/log') html = screenLog();
   else if(hash === '#/reports') html = screenReports();
   else if(hash === '#/most-used') html = screenMostUsed();
@@ -11218,7 +11275,6 @@ function render(drawerOpen){
   else if(hash === '#/fx') html = screenFx();
   else if(hash === '#/fx/pick') html = screenFxPick();
   else html = repRole === 'rep' ? screenRepWork() : screenHome();
-  if(lockedSection()) html = screenLocked();
   document.getElementById('app').innerHTML = html;
   isolateNumbers(document.getElementById('app'));
   document.querySelectorAll('.export-sheet').forEach(function(e){ e.remove(); });
@@ -11806,6 +11862,131 @@ function trStr(s){
  }
  try{ window.__trStr = trStr; }catch(e){}
  try{ Object.assign(EN, {
+  "قسم غير مفعّل": "Section not enabled",
+  "تبويب «تاجر» غير مفعّل": "The Merchant tab is not enabled",
+  "تبويب «مندوب» غير مفعّل": "The Rep tab is not enabled",
+  "تبويب «تاجر» غير مفعّل على حسابك": "The Merchant tab is not enabled on your account",
+  "تبويب «شخصي» مفتوح لك بالكامل. تبويبا «تاجر» و«مندوب» يحتاجان تفعيلًا على حسابك.": "The Personal tab is fully open to you. The Merchant and Rep tabs need to be enabled on your account.",
+  "معرّف المستخدم": "User ID",
+  "اضغط للنسخ": "Tap to copy",
+  "نسخ": "Copy",
+  "الانتقال إلى شخصي": "Switch to Personal",
+  "سجّل الدخول بحسابك ليظهر معرّفك، وتستخدمه لتفعيل الأقسام على حسابك.": "Sign in to your account to see your ID, and use it to enable sections on your account.",
+  "تم نسخ المعرّف": "ID copied",
+  "تعذّر النسخ، انسخه يدويًا": "Could not copy, copy it manually",
+  "الحساب والمزامنة": "Account and sync",
+  "المزامنة السحابية": "Cloud sync",
+  "قيد التجهيز": "Coming soon",
+  "الحساب والمزامنة قيد التجهيز. بياناتك الآن محفوظة على هذا الجهاز، وتستطيع حفظ نسخة احتياطية من شاشة «النسخة الاحتياطية».": "Account and sync are being prepared. Your data is saved on this device now, and you can save a backup from the Backup screen.",
+  "بحسابك تُحفظ بياناتك في السحابة، فتجِدها على أي جهاز.": "With your account, your data is saved in the cloud so you find it on any device.",
+  "إنشاء حساب": "Create account",
+  "تسجيل الدخول": "Sign in",
+  "إنشاء حساب جديد": "Create a new account",
+  "عندي حساب": "I have an account",
+  "إنشاء الحساب": "Create the account",
+  "البريد الإلكتروني": "Email",
+  "كلمة السر": "Password",
+  "6 أحرف على الأقل": "At least 6 characters",
+  "التطبيق يعمل بدون حساب كما هو الآن. الحساب لإضافة المزامنة بين الأجهزة.": "The app works without an account as it is now. The account adds sync between devices.",
+  "حسابي": "My account",
+  "آخر مزامنة": "Last sync",
+  "لم تتم بعد": "Not yet",
+  "نوع الحساب": "Account type",
+  "المالك": "Owner",
+  "الخطة": "Plan",
+  "نهاية الاشتراك": "Subscription end",
+  "متصل بالإنترنت": "Online",
+  "غير متصل — سيتم الرفع عند عودة الاتصال": "Offline — will upload when the connection returns",
+  "مزامنة الآن": "Sync now",
+  "جارٍ المزامنة…": "Syncing…",
+  "جارٍ الدخول…": "Signing in…",
+  "جارٍ الإنشاء…": "Creating…",
+  "تسجيل الخروج": "Sign out",
+  "حذف الحساب": "Delete account",
+  "الخصوصية والحساب": "Privacy and account",
+  "طلب حذف الحساب": "Account deletion request",
+  "المزيد": "More",
+  "سياسة الخصوصية": "Privacy policy",
+  "اللغة": "Language",
+  "العربية": "Arabic",
+  "حجم الخط": "Text size",
+  "صغير": "Small",
+  "عادي": "Normal",
+  "كبير": "Large",
+  "كبير جدًا": "Very large",
+  "اسمك": "Your name",
+  "العملة": "Currency",
+  "اسم العملة: مثال: جنيه": "Currency name: e.g. pound",
+  "رمز العملة": "Currency code",
+  "تحديث التطبيق": "App update",
+  "نسختك الحالية": "Your current version",
+  "أنت على آخر إصدار": "You are on the latest version",
+  "فحص التحديث": "Check for update",
+  "محدّث": "Up to date",
+  "يوجد تحديث": "Update available",
+  "تحديث الآن": "Update now",
+  "آخر إصدار": "Latest version",
+  "توجد نسخة أحدث من التطبيق. حدّث لتصلك آخر التغييرات.": "A newer version is available. Update to get the latest changes.",
+  "جارٍ فحص التحديث…": "Checking for update…",
+  "تعذّر فحص التحديث الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.": "Could not check for updates now. Make sure you are online, then try again.",
+  "تعذّر فحص التحديث الآن": "Could not check for updates now",
+  "التحديث يتم من متجر جوجل بلاي": "Updates come from Google Play",
+  "رابط التحديث غير متوفر": "Update link is not available",
+  "مسح كل البيانات": "Erase all data",
+  "التذكير يصلك حتى لو كان التطبيق مغلقًا.": "Reminders reach you even when the app is closed.",
+  "الأمانة الحالية": "Current Amanat",
+  "تغيير الأمانة": "Change Amanat",
+  "حركات الأمانات": "Amanat movements",
+  "أمانات الغير": "Amanat held for others",
+  "تسليم أمانة": "Amanat delivered",
+  "تراجع عن تسليم أمانة": "Amanat delivery undone",
+  "تم التسليم": "Delivered",
+  "عاد بانتظار التحويل": "Back to pending transfer",
+  "استلام": "Received",
+  "صرف": "Paid out",
+  "الأكثر استخداماً": "Most used",
+  "التطبيق يختار أكثر ميزات تستخدمها ويحدّثها وحده.": "the app picks the features you use most and updates on its own.",
+  "حاسبة الهامش": "Margin calculator",
+  "الهامش محسوب من سعر البيع، وليس مضافًا إلى التكلفة.": "Margin is calculated from the sale price, not added to the cost.",
+  "سعر البيع": "Sale price",
+  "التكلفة": "Cost",
+  "الهامش": "Margin",
+  "هامش الربح %": "Profit margin %",
+  "احسب": "Calculate",
+  "سعر الكرتونة": "Carton price",
+  "عدد القطع": "Number of pieces",
+  "نسبة على التكلفة": "Markup on cost",
+  "معامل الضرب": "Multiplier",
+  "النسبة %": "Percent %",
+  "النتيجة": "Result",
+  "سعر القطعة": "Unit price",
+  "حفظ كمنتج جديد": "Save as new product",
+  "تطبيق على منتج موجود": "Apply to an existing product",
+  "نسبة الربح على التكلفة %": "Profit markup on cost %",
+  "تفعيل الأقسام": "Enable sections",
+  "تعديل الإعلان": "Edit announcement",
+  "تفعيل الأقسام والإعلان للمستخدمين، بدون نسخة جديدة. الحفظ يحتاج تسجيل الدخول بحساب المالك.": "Enable sections and show an announcement to users without a new build. Saving requires signing in as the owner.",
+  "اختر المستخدم أو الصق معرّفه، ثم اختر المدة.": "Pick a user or paste their ID, then choose the duration.",
+  "معرّف المستخدم أو البريد": "User ID or email",
+  "الصق المعرّف أو البريد": "Paste the ID or email",
+  "منح الباقة": "Grant plan",
+  "إرجاع لمجانية": "Back to free",
+  "لا يوجد مستخدمون بعد. اضغط تحديث القائمة.": "No users yet. Tap refresh the list.",
+  "آخر تحديث للإعلان: لم يُحفظ بعد": "Last announcement update: not saved yet",
+  "شهر": "1 month",
+  "3 شهور": "3 months",
+  "6 شهور": "6 months",
+  "سنة": "1 year",
+  "مدى الحياة": "Lifetime",
+  "مجانية": "Free",
+  "لوحة التحكم": "Control panel",
+  "تحديث القائمة": "Refresh the list",
+  "لا توجد بيانات في هذه الشاشة": "No data on this screen",
+  "تجربة إشعار": "Test notification",
+  "الوضع الحالي: تلقائي — التطبيق يختار أكثر الميزات التي تستخدمها ويحدّثها وحده.": "Current mode: automatic — the app picks the features you use most and updates them on its own.",
+  "سعر البيع": "Sale price",
+  "النسبة": "Percentage",
+  "مثال": "e.g.",
   "حاسبة القطعة": "Unit calculator",
   "حاسبة سعر القطعة": "Unit price calculator",
   "سجل ما قبل الفصل": "Record before the split",
