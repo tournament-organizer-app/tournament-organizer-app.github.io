@@ -5864,7 +5864,7 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.131';
+const APP_VERSION = '1.0.133';
 /* PLAY_BUILD is detected from the installer (com.android.vending) inside the Android shell: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
 const PLAY_BUILD = !!(window.CashbookApp && typeof window.CashbookApp.fromPlay === 'function' && window.CashbookApp.fromPlay());
@@ -8344,10 +8344,20 @@ function screenOwner(){
       <button class="btn" style="margin-top:12px;" onclick="loadOwner()">${ownerBusy ? 'جارٍ القراءة…' : 'تحديث'}</button>
     </div>`;
   } else {
-    const rows = (o.list || []).map(u => `<div class="restore-line">
-        <span>${esc(u.email || '—')}${u.plan && u.plan !== 'free' ? ' · ' + esc(u.plan) : ''}</span>
-        <span class="card-sub">${ownerDate(u.last_seen)} · ${fmtBytes(u.bytes)}</span>
-      </div>`).join('');
+    const all = (o.list || []).filter(function(u){ return u && typeof u === 'object'; });
+    const real = all.filter(function(u){ return !!u.email; });
+    const orphans = all.length - real.length;
+    const rows = real.map(function(u){
+      const pn = planName(u.plan);
+      const end = u.expires_at ? fmtDate(String(u.expires_at).slice(0, 10)) : (String(u.plan) === 'life' ? TRX('بدون انتهاء') : '');
+      return `<div class="bank-row" style="align-items:flex-start;">
+        <span class="b-name">${esc(u.email)}
+          <span class="card-sub" style="display:block;margin-top:3px;" dir="ltr">${esc(u.user_id || '')}</span>
+          <span class="card-sub" style="display:block;margin-top:3px;">${ownerDate(u.last_seen)} · ${fmtBytes(u.bytes)}</span>
+        </span>
+        <span class="b-bal">${esc(pn)}${end ? '<span class="card-sub" style="display:block;margin-top:3px;">' + esc(end) + '</span>' : ''}</span>
+      </div>`;
+    }).join('');
     body = `
       <div class="card">
         <div class="card-title"><span>المستخدمون</span><span class="card-sub">${fmt(o.users || 0)}</span></div>
@@ -8357,10 +8367,11 @@ function screenOwner(){
         <button class="btn" style="margin-top:12px;background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" onclick="loadOwner()">${ownerBusy ? 'جارٍ التحديث…' : 'تحديث'}</button>
       </div>
       <div class="card">
-        <div class="card-title"><span>آخر المستخدمين دخولًا</span></div>
-        <div style="margin-top:8px;">${rows || '<div class="card-sub">لا يوجد مستخدمون بعد.</div>'}</div>
+        <div class="card-title"><span>${TRX('المستخدمون والخطط')}</span><span class="card-sub">${fmt(real.length)}</span></div>
+        <div style="margin-top:8px;">${rows || `<div class="card-sub">${TRX('لا يوجد مستخدمون بعد.')}</div>`}</div>
+        ${orphans > 0 ? `<div class="card-sub" style="margin-top:8px;">${TRX('حسابات محذوفة بدون بريد')}: ${fmt(orphans)}</div>` : ''}
       </div>
-      <div class="note">الاشتراكات تُبنى على هذه الشاشة لاحقًا: الخطة وتاريخ الانتهاء لكل مستخدم.</div>`;
+      <button class="btn" style="background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--border);" onclick="go('#/panel')">${TRX('لوحة التحكم — تفعيل الباقات')}</button>`;
   }
   return `${header('المالك')}
     <div class="screen">${body}</div>
@@ -8445,6 +8456,7 @@ async function saveAppConfig(){
   }catch(e){ cfgMsg = 'تعذّر الحفظ الآن'; }
   cfgBusy = false; render();
 }
+let panelUserQ = '', panelUserSort = 'last';
 let userPlanForm = {key:'', plan:'m1', days:30, msg:''};
 async function applyUserPlan(){
   const key = String(userPlanForm.key || '').trim();
@@ -8460,6 +8472,34 @@ async function applyUserPlan(){
     else if(j && j.error === 'no_user'){ userPlanForm.msg = 'لا يوجد مستخدم بهذا المعرّف'; }
     else { userPlanForm.msg = 'تعذّر التحديث الآن'; }
   }catch(e){ userPlanForm.msg = 'تعذّر التحديث الآن'; }
+  render();
+}
+async function extendPlan(key, days){
+  if(!key){ userPlanForm.msg = 'اختر مستخدمًا أولًا'; render(); return; }
+  if(!sessGet()){ userPlanForm.msg = 'سجّل الدخول بحساب المالك أولًا'; render(); return; }
+  userPlanForm.msg = 'جارٍ التمديد…'; render();
+  try{
+    const r = await cloudFetch('/rest/v1/rpc/extend_user_plan', {method:'POST', headers: cloudHdr(), body: JSON.stringify({p_email: String(key), p_days: Number(days) || 30})});
+    const j = await r.json().catch(function(){ return null; });
+    if(r.ok && j && j.ok){ userPlanForm.msg = 'تم التمديد ' + fmt(days) + ' يوم'; loadOwner(); }
+    else if(j && j.error === 'not_owner'){ userPlanForm.msg = 'هذه العملية للمالك فقط'; }
+    else if(j && j.error === 'no_user'){ userPlanForm.msg = 'لا يوجد مستخدم بهذا المعرّف'; }
+    else { userPlanForm.msg = 'تعذّر التمديد الآن'; }
+  }catch(e){ userPlanForm.msg = 'تعذّر التمديد الآن'; }
+  render();
+}
+async function cancelPlan(key){
+  if(!key){ userPlanForm.msg = 'اختر مستخدمًا أولًا'; render(); return; }
+  if(!sessGet()){ userPlanForm.msg = 'سجّل الدخول بحساب المالك أولًا'; render(); return; }
+  userPlanForm.msg = 'جارٍ الإلغاء…'; render();
+  try{
+    const r = await cloudFetch('/rest/v1/rpc/set_user_plan', {method:'POST', headers: cloudHdr(), body: JSON.stringify({p_email: String(key), p_plan: 'free', p_days: 0})});
+    const j = await r.json().catch(function(){ return null; });
+    if(r.ok && j && j.ok){ userPlanForm.msg = 'تم الإلغاء — رجع مجاني'; loadOwner(); }
+    else if(j && j.error === 'not_owner'){ userPlanForm.msg = 'هذه العملية للمالك فقط'; }
+    else if(j && j.error === 'no_user'){ userPlanForm.msg = 'لا يوجد مستخدم بهذا المعرّف'; }
+    else { userPlanForm.msg = 'تعذّر الإلغاء الآن'; }
+  }catch(e){ userPlanForm.msg = 'تعذّر الإلغاء الآن'; }
   render();
 }
 async function clearUserPlan(){
@@ -8479,22 +8519,70 @@ function screenPanel(){
   const c = cfgForm || appCfg();
   const o = ownerOverview;
   const users = (o && o.list) || [];
-  const userRows = users.map(function(u){
+  const __now = Date.now();
+  const subs = users.map(function(u){
+    const plan = String(u.plan || 'free');
+    const endTs = u.expires_at ? Date.parse(u.expires_at) : 0;
+    const paid = !!plan && plan !== 'free';
+    const status = !paid ? 'free' : (endTs && endTs <= __now ? 'expired' : 'active');
+    return {u: u, plan: plan, status: status, endTs: endTs};
+  });
+  const __cnt = {active: 0, expired: 0, free: 0};
+  subs.forEach(function(x){ __cnt[x.status]++; });
+  const __q = String(panelUserQ || '').trim().toLowerCase();
+  const __list = subs.filter(function(x){
+    if(!__q) return true;
+    return String(x.u.email || '').toLowerCase().indexOf(__q) >= 0 || String(x.u.user_id || '').toLowerCase().indexOf(__q) >= 0;
+  }).sort(function(x, y){
+    if(panelUserSort === 'end'){ return (x.endTs || 0) - (y.endTs || 0); }
+    if(panelUserSort === 'plan'){ return String(x.plan).localeCompare(String(y.plan)); }
+    const lx = Date.parse(x.u.last_seen || '') || 0, ly = Date.parse(y.u.last_seen || '') || 0;
+    return ly - lx;
+  });
+  const statusBadge = function(st){
+    if(st === 'active') return `<span class="mini" style="background:var(--green-soft);color:var(--green);padding:4px 8px;font-size:11px;">${TRX('نشط')}</span>`;
+    if(st === 'expired') return `<span class="mini" style="background:var(--red-soft);color:var(--red);padding:4px 8px;font-size:11px;">${TRX('منتهي')}</span>`;
+    return `<span class="mini ghost" style="padding:4px 8px;font-size:11px;">${TRX('مجاني')}</span>`;
+  };
+  const userRows = __list.map(function(x){
+    const u = x.u;
     const uid = String(u.user_id || '');
-    const plan = planName(u.plan);
-    const end = u.expires_at ? ('حتى ' + fmtDate(String(u.expires_at).slice(0,10))) : (u.plan && u.plan !== 'free' ? 'بلا نهاية' : '');
+    const started = u.plan_started ? fmtDate(String(u.plan_started).slice(0, 10)) : '—';
+    const ends = u.expires_at ? fmtDate(String(u.expires_at).slice(0, 10)) : (x.plan === 'life' ? TRX('بدون انتهاء') : '—');
     return `<div style="padding:10px 0;border-top:1px solid var(--border);">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-        <span style="font-weight:700;font-size:13px;">${esc(u.email || '—')}</span>
-        <span class="card-sub">${esc(plan)}${end ? ' · ' + esc(end) : ''}</span>
+      <div class="bank-row" style="align-items:flex-start;">
+        <span class="b-name">${esc(u.email || '—')}
+          <span class="card-sub" style="display:block;margin-top:3px;" dir="ltr">${esc(uid)}</span>
+          <span class="card-sub" style="display:block;margin-top:3px;">${TRX('البداية')}: ${esc(started)} · ${TRX('الانتهاء')}: ${esc(ends)}</span>
+        </span>
+        <span class="b-bal">${esc(planName(x.plan))}<span style="display:block;margin-top:4px;">${statusBadge(x.status)}</span></span>
       </div>
-      ${uid ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
-        <div dir="ltr" style="flex:1;min-width:0;font-size:10px;overflow-wrap:anywhere;background:var(--green-soft);border-radius:8px;padding:6px 8px;">${esc(uid)}</div>
-        <button class="mini ghost" onclick="copyText('${esc(uid)}')">نسخ</button>
-        <button class="mini" onclick="userPlanForm.key='${esc(uid)}';render()">اختيار</button>
-      </div>` : ''}
+      <div class="row" style="gap:6px;margin-top:8px;">
+        <button class="mini solid" onclick="userPlanForm.key='${esc(uid)}';render()">${TRX('منح باقة')}</button>
+        <button class="mini ghost" onclick="extendPlan('${esc(uid)}',30)">${TRX('تمديد ٣٠ يوم')}</button>
+        <button class="mini ghost" style="color:var(--red);" onclick="cancelPlan('${esc(uid)}')">${TRX('إلغاء')}</button>
+        <button class="mini ghost" onclick="copyText('${esc(uid)}')">${TRX('نسخ')}</button>
+      </div>
     </div>`;
   }).join('');
+  const usersCard = `
+    <div class="card">
+      <div class="card-title"><span>${TRX('المشتركون')}</span><span class="card-sub">${fmt(subs.length)}</span></div>
+      <div class="bank-row" style="margin-top:8px;"><span class="b-name">${TRX('نشط')}</span><span class="b-bal">${fmt(__cnt.active)}</span></div>
+      <div class="bank-row"><span class="b-name">${TRX('منتهي')}</span><span class="b-bal neg">${fmt(__cnt.expired)}</span></div>
+      <div class="bank-row"><span class="b-name">${TRX('مجاني')}</span><span class="b-bal">${fmt(__cnt.free)}</span></div>
+      <div class="field" style="margin-top:10px;"><input id="pu-q" placeholder="${TRX('بحث بالبريد أو المعرّف')}" value="${esc(panelUserQ)}" oninput="panelUserQ=this.value;render()"></div>
+      <div class="chips" style="margin-top:8px;">
+        <button class="chip ${panelUserSort==='last'?'sel':''}" onclick="panelUserSort='last';render()">${TRX('الأحدث دخولًا')}</button>
+        <button class="chip ${panelUserSort==='end'?'sel':''}" onclick="panelUserSort='end';render()">${TRX('الأقرب انتهاء')}</button>
+        <button class="chip ${panelUserSort==='plan'?'sel':''}" onclick="panelUserSort='plan';render()">${TRX('الباقة')}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>${TRX('قائمة المستخدمين')}</span><span class="card-sub">${fmt(__list.length)}</span></div>
+      <div style="margin-top:8px;">${userRows || `<div class="card-sub">${TRX('لا يوجد مستخدمون مطابقون.')}</div>`}</div>
+      <button class="mini ghost" style="margin-top:10px;" onclick="loadOwner()">${ownerBusy?TRX('جارٍ التحديث…'):TRX('تحديث القائمة')}</button>
+    </div>`;
   const planChips = PLANS.map(function(pl){
     const sel = userPlanForm.plan === pl.code;
     return `<button class="chip ${sel?'sel':''}" onclick="userPlanForm.plan='${pl.code}';render()">${esc(pl.name)}</button>`;
@@ -8528,11 +8616,7 @@ function screenPanel(){
         <div class="card-sub" style="margin-top:8px;">${c.texts.announceBody ? esc(c.texts.announceBody.slice(0,120)) : 'لا يوجد نص إعلان.'}</div>
       `}
     </div>
-    <div class="card">
-      <div class="card-title"><span>المستخدمون</span><span class="card-sub">${users.length}</span></div>
-      <div style="margin-top:8px;">${userRows || '<div class="card-sub">لا يوجد مستخدمون بعد. اضغط تحديث القائمة.</div>'}</div>
-      <button class="mini ghost" style="margin-top:10px;" onclick="loadOwner()">${ownerBusy?'جارٍ التحديث…':'تحديث القائمة'}</button>
-    </div>
+${usersCard}
     ${cfgForm ? `<div class="row" style="gap:8px;">
         <button class="mini solid" onclick="saveAppConfig()">${cfgBusy?'جارٍ الحفظ…':'حفظ ونشر'}</button>
         <button class="mini ghost" onclick="cfgCloseForm()">إلغاء</button>
@@ -11982,6 +12066,26 @@ function trStr(s){
   "لوحة التحكم": "Control panel",
   "تحديث القائمة": "Refresh the list",
   "لا توجد بيانات في هذه الشاشة": "No data on this screen",
+  "المستخدمون والخطط": "Users and plans",
+  "المشتركون": "Subscribers",
+  "نشط": "Active",
+  "منتهي": "Expired",
+  "مجاني": "Free",
+  "بحث بالبريد أو المعرّف": "Search by email or ID",
+  "الأحدث دخولًا": "Most recent",
+  "الأقرب انتهاء": "Ending soon",
+  "الباقة": "Plan",
+  "قائمة المستخدمين": "User list",
+  "لا يوجد مستخدمون مطابقون.": "No matching users.",
+  "منح باقة": "Grant a plan",
+  "تمديد ٣٠ يوم": "Extend 30 days",
+  "إلغاء": "Cancel",
+  "البداية": "Start",
+  "الانتهاء": "End",
+  "لا يوجد مستخدمون بعد.": "No users yet.",
+  "بدون انتهاء": "No expiry",
+  "حسابات محذوفة بدون بريد": "Deleted accounts without an email",
+  "لوحة التحكم — تفعيل الباقات": "Control panel — enable plans",
   "تجربة إشعار": "Test notification",
   "الوضع الحالي: تلقائي — التطبيق يختار أكثر الميزات التي تستخدمها ويحدّثها وحده.": "Current mode: automatic — the app picks the features you use most and updates them on its own.",
   "سعر البيع": "Sale price",
