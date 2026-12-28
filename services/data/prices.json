@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "businessName": "Safe Gate",
+    "tagline": "الموافقة الأمنية وتأشيرة العمرة",
+    "whatsapp": "201123267398",
+    "updated": "2026-12-27",
+    "orderEndpoint": "",
+    "apiUrl": "https://script.google.com/macros/s/AKfycbzjppc7K_eHoCrm-k0WXO4fIvujgoNvzvGSG1ceTNdGGHLhxx01KwKLS4moQc0oGUY/exec",
+    "maxFileMB": 5,
+    "currencies": {
+      "USD": {
+        "label": "دولار",
+        "short": "$"
+      },
+      "SAR": {
+        "label": "ريال سعودي",
+        "short": "ر.س"
+      },
+      "EGP": {
+        "label": "جنيه مصري",
+        "short": "ج.م"
+      },
+      "SDG": {
+        "label": "جنيه سوداني",
+        "short": "ج.س"
+      }
+    },
+    "fx": {
+      "USD": {
+        "EGP": null,
+        "SDG": null
+      },
+      "SAR": {
+        "EGP": null,
+        "SDG": null
+      }
+    }
+  },
+  "services": [
+    {
+      "id": "approval",
+      "title": "الموافقة الأمنية",
+      "subtitle": "دخول مصر",
+      "note": "حسب الجنسية",
+      "currency": "USD",
+      "needsPassport": true,
+      "needsTicket": true,
+      "nationalities": [
+        {
+          "id": "sd",
+          "name": "السودان",
+          "price": null,
+          "routes": [
+            {
+              "id": "air",
+              "name": "طيران",
+              "price": 50
+            },
+            {
+              "id": "ashkit",
+              "name": "معبر أشكيت",
+              "price": 115
+            },
+            {
+              "id": "arqin",
+              "name": "معبر أرقين",
+              "price": 125
+            }
+          ],
+          "routesTitle": "طريق الدخول إلى مصر"
+        },
+        {
+          "id": "td",
+          "name": "تشاد",
+          "price": 75
+        },
+        {
+          "id": "ly",
+          "name": "ليبيا",
+          "price": 70
+        },
+        {
+          "id": "et",
+          "name": "إثيوبيا",
+          "price": 70
+        },
+        {
+          "id": "er",
+          "name": "إريتريا",
+          "price": 70
+        },
+        {
+          "id": "np",
+          "name": "نيبال",
+          "price": 70
+        },
+        {
+          "id": "ss",
+          "name": "جنوب السودان",
+          "price": 70
+        },
+        {
+          "id": "id",
+          "name": "إندونيسيا",
+          "price": 70
+        },
+        {
+          "id": "sy",
+          "name": "سوريا",
+          "price": 400
+        },
+        {
+          "id": "ye",
+          "name": "اليمن",
+          "price": 75
+        },
+        {
+          "id": "ug",
+          "name": "يوغندا",
+          "price": 75
+        },
+        {
+          "id": "lb",
+          "name": "لبنان",
+          "price": 75
+        },
+        {
+          "id": "ml",
+          "name": "مالي",
+          "price": 75
+        },
+        {
+          "id": "tz",
+          "name": "تنزانيا",
+          "price": 100
+        }
+      ],
+      "icon": "shield"
+    },
+    {
+      "id": "umrah",
+      "title": "العمرة",
+      "subtitle": "تأشيرة عمرة",
+      "note": "للجنسية السودانية",
+      "nationality": "السودانية",
+      "currency": "SAR",
+      "needsPassport": true,
+      "needsTicket": false,
+      "price": 650,
+      "icon": "mosque"
+    }
+  ],
+  "payments": [
+    {
+      "id": "eg",
+      "title": "حساب مصري",
+      "subtitle": "تحويل بنكي أو محفظة",
+      "lines": [
+        {
+          "label": "اسم صاحب الحساب",
+          "value": ""
+        },
+        {
+          "label": "رقم الحساب أو IBAN",
+          "value": ""
+        },
+        {
+          "label": "اسم البنك",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "title": "حساب سوداني",
+      "subtitle": "تحويل بنكي",
+      "lines": [
+        {
+          "label": "اسم صاحب الحساب",
+          "value": ""
+        },
+        {
+          "label": "رقم الحساب أو IBAN",
+          "value": ""
+        },
+        {
+          "label": "اسم البنك",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "binance",
+      "title": "باينانس",
+      "subtitle": "USDT",
+      "lines": [
+        {
+          "label": "البريد أو معرّف الحساب",
+          "value": ""
+        },
+        {
+          "label": "اسم صاحب الحساب",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
