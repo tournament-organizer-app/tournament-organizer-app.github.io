@@ -30,7 +30,7 @@
 <body>
 <header>
   <h1>سياسة الخصوصية — كاش بوك</h1>
-  <p>آخر تحديث: 21 ديسمبر 2026 · الإصدار 1.0.133</p>
+  <p>آخر تحديث: 31 ديسمبر 2026 · الإصدار 1.0.154</p>
 </header>
 <div class="wrap">
 
@@ -68,36 +68,47 @@
   <li>النسخة الموزّعة خارج المتجر تتحقق من وجود تحديث عبر GitHub، وهذا الطلب لا يحتوي بياناتك. النسخة القادمة من Google Play لا تتحقق من أي تحديث خارج المتجر.</li>
 </ul>
 
-<h2>5. الأذونات</h2>
+<h2>5. النسخ الاحتياطي في Google Drive (اختياري)</h2>
 <ul>
-  <li><strong>الميكروفون:</strong> فقط عند ضغطك على «تسجيل صوتي» داخل نموذج.</li>
+  <li>عند تشغيل النسخ الاحتياطي في درايف، يطلب التطبيق إذنك على حساب Google عبر شاشة الموافقة الرسمية من Google. تشارك Google في هذه الخطوة بريدك الإلكتروني واسم حسابك لعرضهما في التطبيق، ولا نخزّنهما على خوادمنا.</li>
+  <li>يُرفع ملف واحد بصيغة JSON يحتوي نسخة من بياناتك (العمليات والحسابات والمشاريع والمناديب والإعدادات) إلى مساحة Google Drive الخاصة بك، باسم cashbook-backup-التاريخ.json.</li>
+  <li>الصلاحية المطلوبة هي drive.file، ومعناها أن التطبيق ينشئ الملفات التي أنشأها هو فقط ويقرأها، ولا يستطيع قراءة بقية ملفات درايف أو تعديلها.</li>
+  <li>رمز الوصول يبقى في ذاكرة التطبيق وينتهي بعد نحو ساعة، ولا يُرسل إلى خوادمنا ولا يُحفظ على الجهاز.</li>
+  <li>الملف غير مشفّر بمفتاح خاص بنا؛ حمايته تعتمد على حساب Google نفسه وعلى أمان جهازك.</li>
+  <li>يمكنك إيقاف النسخ الاحتياطي في أي وقت، وسحب الإذن من صفحة أذونات حساب Google، وحذف الملف من درايف مباشرة.</li>
+  <li>استخدام التطبيق للمعلومات الواردة من واجهات Google يتبع سياسة بيانات مستخدمي خدمات Google، بما فيها متطلبات الاستخدام المحدود.</li>
+</ul>
+
+<h2>6. الأذونات</h2>
+<ul>
+  <li><strong>الميكروفون:</strong> فقط عند ضغطك على «تسجيل صوتي» داخل نموذج. ويظهر لك التطبيق طلب السماح بالميكروفون قبل أول استخدام، ولا يُسجَّل أي شيء بدون موافقتك.</li>
   <li><strong>الإشعارات:</strong> لتذكيراتك أنت، ويمكن إيقافها من التطبيق أو من إعدادات الجهاز.</li>
   <li><strong>التنبيهات الدقيقة:</strong> ليصل تذكير الموعد في وقته.</li>
   <li><strong>الإنترنت:</strong> للمزامنة وأسعار العملات.</li>
 </ul>
 
-<h2>6. مدة الاحتفاظ</h2>
+<h2>7. مدة الاحتفاظ</h2>
 <p>تبقى بياناتك ما دام حسابك قائمًا أو ما دامت على جهازك. عند حذف الحساب تُحذف بياناتك المرفوعة نهائيًا، ويُحذف ما على الجهاز عند إزالة التطبيق أو استخدام «مسح كل البيانات».</p>
 
-<h2>7. حذف البيانات</h2>
+<h2>8. حذف البيانات</h2>
 <p>يمكنك حذف حسابك وكل بياناتك من داخل التطبيق: <code>الحساب والمزامنة ← حذف الحساب</code>. ويمكنك أيضًا تقديم الطلب من صفحة <a href="./delete-account.html">حذف الحساب</a>. الحذف نهائي ولا يمكن التراجع عنه.</p>
 
-<h2>8. الأمان</h2>
+<h2>9. الأمان</h2>
 <p>الاتصال بالسحابة مشفّر (HTTPS)، والوصول إلى بياناتك محصور بحسابك. لا يمكننا استرجاع كلمة سرك لأنها محفوظة مشفّرة عند مزوّد الاستضافة. احتفظ بنسخة احتياطية من بياناتك لأن جهازًا مفقودًا يعني فقدان ما لم يُزامَن.</p>
 
-<h2>9. الأطفال</h2>
+<h2>10. الأطفال</h2>
 <p>التطبيق غير موجّه لمن هم دون 18 عامًا، ولا نجمع بياناتهم عن قصد.</p>
 
-<h2>10. تغييرات على هذه السياسة</h2>
+<h2>11. تغييرات على هذه السياسة</h2>
 <p>أي تغيير جوهري سيظهر في هذه الصفحة مع تاريخ التحديث وفي التطبيق.</p>
 
-<h2>11. التواصل</h2>
+<h2>12. التواصل</h2>
 <p>لأي سؤال عن الخصوصية أو طلب حذف: <a href="mailto:awabosman1822@gmail.com">awabosman1822@gmail.com</a></p>
 
 <div class="lang">
 <div class="en">
 <h2>Privacy Policy — Cash Book (English)</h2>
-<p class="muted">Last updated: 21 December 2026 · version 1.0.133</p>
+<p class="muted">Last updated: 31 December 2026 · version 1.0.154</p>
 <p><strong>Summary:</strong> Cash Book is a bookkeeping app that works on your device. Your financial records stay on your phone and are uploaded only if you create an account and enable sync. We do not sell data, show ads, or use tracking SDKs.</p>
 
 <h3>1. What the app handles</h3>
@@ -130,30 +141,41 @@
   <li>The build distributed outside the store checks GitHub for updates; that request carries none of your data. The Google Play build performs no out-of-store update check.</li>
 </ul>
 
-<h3>5. Permissions</h3>
+<h3>5. Google Drive backup (optional)</h3>
 <ul>
-  <li><strong>Microphone:</strong> only when you tap record inside a form.</li>
+  <li>When you turn on Drive backup, the app asks for your permission on Google's own consent screen. Google shares your email address and account name with the app for display; we do not store them on our servers.</li>
+  <li>One JSON file containing a copy of your data (transactions, accounts, projects, sales reps and settings) is uploaded to your own Google Drive as cashbook-backup-YYYY-MM-DD.json.</li>
+  <li>The requested scope is drive.file: the app can create and read only the files it created itself, and cannot read or change the rest of your Drive.</li>
+  <li>The access token stays in the app's memory, expires after about an hour, and is never sent to our servers or saved on the device.</li>
+  <li>The file is not encrypted with a key of ours; its protection depends on your Google account and your device security.</li>
+  <li>You can turn backup off at any time, revoke the permission in your Google account permissions page, and delete the file from Drive directly.</li>
+  <li>Cash Book's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</li>
+</ul>
+
+<h3>6. Permissions</h3>
+<ul>
+  <li><strong>Microphone:</strong> only when you tap record inside a form. The app shows a microphone permission prompt before the first use, and nothing is recorded without your approval.</li>
   <li><strong>Notifications:</strong> for your own reminders; can be turned off in the app or the device settings.</li>
   <li><strong>Exact alarms:</strong> so a reminder fires at the minute you chose.</li>
   <li><strong>Internet:</strong> for sync and currency rates.</li>
 </ul>
 
-<h3>6. Retention</h3>
+<h3>7. Retention</h3>
 <p>Your data stays while your account exists or while it is on your device. Deleting the account removes the uploaded copy permanently; local data is removed when you uninstall the app or use “erase all data”.</p>
 
-<h3>7. Deletion</h3>
+<h3>8. Deletion</h3>
 <p>You can delete your account and its data inside the app: <code>Account &amp; sync → Delete account</code>, or through the <a href="./delete-account.html">account deletion page</a>. Deletion is permanent.</p>
 
-<h3>8. Security</h3>
+<h3>9. Security</h3>
 <p>Cloud traffic is encrypted (HTTPS) and access is limited to your own account. We cannot recover your password because it is stored hashed by our provider. Keep a backup: a lost device means losing anything that was not synced.</p>
 
-<h3>9. Children</h3>
+<h3>10. Children</h3>
 <p>The app is not directed to anyone under 18, and we do not knowingly collect their data.</p>
 
-<h3>10. Changes</h3>
+<h3>11. Changes</h3>
 <p>Material changes appear on this page with a new date and in the app.</p>
 
-<h3>11. Contact</h3>
+<h3>12. Contact</h3>
 <p><a href="mailto:awabosman1822@gmail.com">awabosman1822@gmail.com</a></p>
 </div>
 </div>
