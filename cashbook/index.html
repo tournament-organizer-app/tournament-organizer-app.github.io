@@ -1742,10 +1742,60 @@ let amDelId = null;
 let amMoveForm = null;
 let amMoveDel = null;
 let amSwitcher = false;
+let amOpeningForm = null;
 const AM_METHODS_DEFAULT = ['كاش','تحويل بنكي','حوالة','محفظة إلكترونية','شيك','دفع في مكان متفق عليه'];
 function amReceived(a){ return (a.moves||[]).filter(m=>m.kind==='in').reduce((t,m)=>t+(Number(m.amount)||0),0); }
 function amPaid(a){ return (a.moves||[]).filter(m=>m.kind==='out').reduce((t,m)=>t+(Number(m.amount)||0),0); }
 function amLeft(a){ return amReceived(a) - amPaid(a); }
+/* ---------- الرصيد الافتتاحي لصفحة الأمانة ---------- */
+function amOpeningMove(a){
+  const ins = (a && a.moves ? a.moves : []).filter(function(m){ return m.kind === 'in'; });
+  if(!ins.length) return null;
+  const tagged = ins.filter(function(m){ return String(m.note||'').trim() === 'الرصيد الافتتاحي'; });
+  const pool = tagged.length ? tagged : ins;
+  const asc = pool.slice().sort(function(x,y){ return String(x.date||'').localeCompare(String(y.date||'')) || String(x.id).localeCompare(String(y.id)); });
+  return asc[0] || null;
+}
+function amOpening(a){ const m = amOpeningMove(a); return m ? (Number(m.amount)||0) : 0; }
+function editAmOpening(id){
+  const a = S().amanat.find(function(x){ return x.id === id; }); if(!a) return;
+  const v = amOpening(a);
+  amOpeningForm = {amanaId: id, amount: v ? String(v) : ''};
+  amForm = null; amMoveForm = null; render();
+  const el = document.getElementById('am-opening-form');
+  if(el && el.scrollIntoView) el.scrollIntoView({block:'center'});
+}
+function saveAmOpening(){
+  if(!amOpeningForm) return;
+  const amount = numv(amOpeningForm.amount||'');
+  if(!amount || amount <= 0){ toast('أدخل مبلغ الرصيد الافتتاحي'); return; }
+  const a = S().amanat.find(function(x){ return x.id === amOpeningForm.amanaId; }); if(!a) return;
+  if(!Array.isArray(a.moves)) a.moves = [];
+  const mv = amOpeningMove(a);
+  if(mv){
+    amanaBankApply(a, mv, -1);
+    mv.amount = amount;
+    amanaBankApply(a, mv, 1);
+  } else {
+    const nv = {id:'mv'+Date.now()+Math.floor(Math.random()*1000)+Math.floor(Math.random()*1000), kind:'in', amount: amount, date: isoOf(new Date()), note:'الرصيد الافتتاحي', img:null, noBank:true};
+    a.moves.push(nv);
+  }
+  a.status = amLeft(a) <= 0 ? 'done' : 'pending';
+  amOpeningForm = null;
+  saveState(); render(); toast('تم حفظ الرصيد الافتتاحي');
+}
+function amOpeningFormHTML(a){
+  if(!amOpeningForm || amOpeningForm.amanaId !== a.id) return '';
+  const f = amOpeningForm;
+  return `<div class="inline-form" id="am-opening-form" style="margin:10px 0;">
+    <label class="f-lbl">الرصيد الافتتاحي</label>
+    <input data-money="1" type="text" inputmode="decimal" placeholder="المبلغ" value="${esc(f.amount)}" oninput="amOpeningForm.amount=this.value" aria-label="الرصيد الافتتاحي">
+    <div class="row">
+      <button class="mini solid" onclick="saveAmOpening()">حفظ</button>
+      <button class="mini ghost" onclick="amOpeningForm=null;render()">إلغاء</button>
+    </div>
+  </div>`;
+}
 function amSwitchTo(id){
   amSwitcher = false;
   const y = (typeof window !== 'undefined' && window.scrollY) || 0;
@@ -1972,6 +2022,7 @@ function screenAmanaDetail(id){
   if(!a){ return `${header('الأمانة')}<div class="screen"><div class="card"><div class="card-sub">الأمانة غير موجودة.</div></div><button class="btn" onclick="go('#/others')">رجوع لكل الأمانات</button></div>${bnav('home')}`; }
   const rec = amReceived(a), paid = amPaid(a), left = rec - paid;
   const amTag = (a.cur && (a.cur !== cur() || Object.keys(banksCurTotals(S().banks || {})).length > 1)) ? ' ' + curDisp(a.cur) : '';
+  const openBal = amOpening(a);
   const list = amMovesWithBalance(a);
   const moveRows = list.map(function(x){
     const m = x.m;
@@ -2017,11 +2068,17 @@ function screenAmanaDetail(id){
     </div>
     <div class="card" style="margin-top:10px;">
       <div class="card-title"><span>${esc(a.name)}</span><span class="card-sub">${esc(a.purpose)}</span></div>
-      <div style="display:flex;gap:8px;margin-top:10px;">
-        <div style="flex:1;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">مستلم</div><div class="a-amt" style="color:var(--green);">${fmt(rec)}${amTag}</div></div>
-        <div style="flex:1;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">مدفوع</div><div class="a-amt" style="color:var(--red);">${fmt(paid)}${amTag}</div></div>
-        <div style="flex:1;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">المتبقي</div><div class="a-amt">${fmt(left)}${amTag}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button type="button" onclick="editAmOpening('${a.id}')" style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;border:0;font:inherit;color:inherit;cursor:pointer;">
+          <div class="a-date">الرصيد الافتتاحي</div>
+          <div class="a-amt" style="color:var(--green);">${fmt(openBal)}${amTag}</div>
+          <div class="a-date" style="color:#12805C;">تعديل</div>
+        </button>
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">مستلم</div><div class="a-amt" style="color:var(--green);">${fmt(rec)}${amTag}</div></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">مدفوع</div><div class="a-amt" style="color:var(--red);">${fmt(paid)}${amTag}</div></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--green-soft);border-radius:12px;padding:8px;text-align:center;"><div class="a-date">المتبقي</div><div class="a-amt">${fmt(left)}${amTag}</div></div>
       </div>
+      ${amOpeningFormHTML(a)}
       ${a.method ? `<div class="card-sub" style="margin-top:8px;">طريقة التحويل: ${esc(a.method)}</div>` : ''}
       ${(othersSplitOn() && amanaBankName(a)) ? `<div class="card-sub" style="margin-top:6px;">الحساب: ${esc(amanaBankName(a))}</div>` : ''}
       ${a.note ? `<div class="card-sub" style="margin-top:6px;">ملاحظة: ${esc(a.note)}</div>` : ''}
@@ -5864,7 +5921,7 @@ function setCurrency(sym, name){
   toast('تم تغيير العملة');
 }
 /* ---------- تحديث التطبيق ---------- */
-const APP_VERSION = '1.0.133';
+const APP_VERSION = '1.0.134';
 /* PLAY_BUILD is detected from the installer (com.android.vending) inside the Android shell: the store forbids
    updating the app outside Play, so the in-app updater is hidden there. */
 const PLAY_BUILD = !!(window.CashbookApp && typeof window.CashbookApp.fromPlay === 'function' && window.CashbookApp.fromPlay());
